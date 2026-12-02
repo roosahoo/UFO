@@ -13,9 +13,11 @@ def _():
     from sklearn.cluster import DBSCAN
     from sklearn.decomposition import PCA
     from scipy.stats import spearmanr
+    import mlflow
+    import datetime
 
     DATA_DIR = pathlib.Path.cwd() / "data"
-    return DATA_DIR, DBSCAN, PCA, mo, np, pl, spearmanr
+    return DATA_DIR, DBSCAN, PCA, datetime, mlflow, mo, np, pl, spearmanr
 
 
 @app.cell
@@ -42,6 +44,13 @@ def _():
     KM_PER_DAY = 20.0      # 1 day counts as this many km (lower = allows longer gaps)
     MIN_SAMPLES = 5        # minimum reports for a wave
     N_PERMUTATIONS = 3     # permutation runs (each is a full DBSCAN)
+
+    # DEFAULTS
+    # YEAR_MIN = 2000        # reporting volume changed drastically with the internet
+    # EPS = 60.0             # neighbourhood radius in the combined km-space
+    # KM_PER_DAY = 20.0      # 1 day counts as this many km (lower = allows longer gaps)
+    # MIN_SAMPLES = 5        # minimum reports for a wave
+    # N_PERMUTATIONS = 3     # permutation runs (each is a full DBSCAN)
     return EPS, KM_PER_DAY, MIN_SAMPLES, N_PERMUTATIONS, YEAR_MIN
 
 
@@ -109,10 +118,78 @@ def _(
     labels = find_waves(x_km, y_km, t_days, EPS, KM_PER_DAY, MIN_SAMPLES)
     waves_df = sightings.with_columns(pl.Series("wave", labels))
 
-    _in_wave = (labels >= 0).mean()
-    print(f"{_in_wave:.1%} of sightings belong to a wave; "
+    in_wave = float((labels >= 0).mean())
+    n_waves = len(set(labels)) - int(-1 in labels)
+    print(f"{in_wave:.1%} of sightings belong to a wave; "
           f"{len(set(labels)) - (1 if -1 in labels else 0)} waves")
-    return labels, waves_df
+    return in_wave, labels, n_waves, waves_df
+
+
+@app.cell
+def _(mo):
+    # Click to log the experiment results to MLFlow
+
+    log_button = mo.ui.run_button(
+        label="Log to MLflow"
+    )
+
+    log_button
+    return (log_button,)
+
+
+@app.cell
+def _(
+    EPS,
+    KM_PER_DAY,
+    MIN_SAMPLES,
+    YEAR_MIN,
+    candidates,
+    datetime,
+    in_wave,
+    labels,
+    log_button,
+    mlflow,
+    mo,
+    n_waves,
+    np,
+):
+    mo.stop(not log_button.value)
+
+    mlflow.set_experiment("DBSCAN Clustering")
+
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+    run_name = f"DBSCAN Baseline Run {timestamp}"
+
+    wave_sizes = np.bincount(labels[labels >= 0])
+
+    metrics = {
+        "in_wave": in_wave,
+        "n_waves": n_waves,
+        "largest_wave": int(wave_sizes.max()) if wave_sizes.size else 0,
+        "median_wave_size": float(np.median(wave_sizes)) if wave_sizes.size else 0,
+        "chained_share": float(candidates["chained"].mean()) if candidates.height else 0,
+        "track_candidates": int(candidates["track_candidate"].sum()),
+    }
+
+    for column in ["track_rho", "duration_days", "span_km"]:
+        values = candidates[column].drop_nulls().to_numpy()
+        values = values[np.isfinite(values)]
+
+        if values.size:
+            metrics[f"median_{column}"] = float(np.median(values))
+
+    with mlflow.start_run(run_name=run_name):
+        mlflow.log_params({
+            "eps": EPS,
+            "km_per_day": KM_PER_DAY,
+            "min_samples": MIN_SAMPLES,
+            "year_min": YEAR_MIN,
+        })
+
+        mlflow.log_metrics(metrics)
+
+    mo.md(f"Logged: {run_name}")
+    return
 
 
 @app.cell
