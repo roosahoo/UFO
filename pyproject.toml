@@ -7,6 +7,8 @@ authors = []
 requires-python = ">=3.13"
 dependencies = [
     "marimo[recommended]>=0.25.2",
+    "nicegui>=4.1.0",
+    "plotly>=7.2.0",
     "scikit-learn>=1.9.1",
     "vegafusion>=2.0.3",
     "vl-convert-python>=1.9.0.post1",
