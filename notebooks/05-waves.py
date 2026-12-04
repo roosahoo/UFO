@@ -15,9 +15,22 @@ def _():
     from scipy.stats import spearmanr
     import mlflow
     import datetime
+    import optuna
+    from hdbscan.validity import validity_index
 
     DATA_DIR = pathlib.Path.cwd() / "data"
-    return DATA_DIR, DBSCAN, PCA, datetime, mlflow, mo, np, pl, spearmanr
+    return (
+        DATA_DIR,
+        DBSCAN,
+        PCA,
+        mlflow,
+        mo,
+        np,
+        optuna,
+        pl,
+        spearmanr,
+        validity_index,
+    )
 
 
 @app.cell
@@ -122,7 +135,7 @@ def _(
     n_waves = len(set(labels)) - int(-1 in labels)
     print(f"{in_wave:.1%} of sightings belong to a wave; "
           f"{len(set(labels)) - (1 if -1 in labels else 0)} waves")
-    return in_wave, labels, n_waves, waves_df
+    return labels, waves_df
 
 
 @app.cell
@@ -130,7 +143,7 @@ def _(mo):
     # Click to log the experiment results to MLFlow
 
     log_button = mo.ui.run_button(
-        label="Log to MLflow"
+        label="run the study + log to mlflow"
     )
 
     log_button
@@ -139,56 +152,98 @@ def _(mo):
 
 @app.cell
 def _(
-    EPS,
-    KM_PER_DAY,
-    MIN_SAMPLES,
     YEAR_MIN,
-    candidates,
-    datetime,
-    in_wave,
-    labels,
+    find_waves,
     log_button,
     mlflow,
     mo,
-    n_waves,
     np,
+    optuna,
+    t_days,
+    validity_index,
+    x_km,
+    y_km,
 ):
     mo.stop(not log_button.value)
 
-    mlflow.set_experiment("DBSCAN Clustering")
+    BATCH = 1
 
-    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-    run_name = f"DBSCAN Baseline Run {timestamp}"
+    MIN_EPS = 58.0
+    MAX_EPS = 62.0
+    MIN_MIN_SAMPLES = 3
+    MAX_MIN_SAMPLES = 7
+    MIN_KM_PER_DAY = 18.0
+    MAX_KM_PER_DAY = 22.0
 
-    wave_sizes = np.bincount(labels[labels >= 0])
 
-    metrics = {
-        "in_wave": in_wave,
-        "n_waves": n_waves,
-        "largest_wave": int(wave_sizes.max()) if wave_sizes.size else 0,
-        "median_wave_size": float(np.median(wave_sizes)) if wave_sizes.size else 0,
-        "chained_share": float(candidates["chained"].mean()) if candidates.height else 0,
-        "track_candidates": int(candidates["track_candidate"].sum()),
-    }
+    def dbscan_experiment(trial):
+        # Hyperparameter ranges
+        eps = trial.suggest_float("eps", MIN_EPS, MAX_EPS)
+        min_samples = trial.suggest_int(
+            "min_samples", MIN_MIN_SAMPLES, MAX_MIN_SAMPLES
+        )
+        km_per_day = trial.suggest_float(
+            "km_per_day", MIN_KM_PER_DAY, MAX_KM_PER_DAY
+        )
 
-    for column in ["track_rho", "duration_days", "span_km"]:
-        values = candidates[column].drop_nulls().to_numpy()
-        values = values[np.isfinite(values)]
+        with mlflow.start_run(
+            run_name=f"Batch {BATCH} Run {trial.number}"
+        ):
+            # Run clustering
+            labels = find_waves(
+                x_km, y_km, t_days, eps, km_per_day, min_samples
+            )
 
-        if values.size:
-            metrics[f"median_{column}"] = float(np.median(values))
+            # Reconstruct X for DBCV
+            X = np.column_stack([
+                x_km, y_km, t_days * km_per_day
+            ]).astype(np.float64)
 
-    with mlflow.start_run(run_name=run_name):
-        mlflow.log_params({
-            "eps": EPS,
-            "km_per_day": KM_PER_DAY,
-            "min_samples": MIN_SAMPLES,
-            "year_min": YEAR_MIN,
-        })
+            # Calculate metrics from current trial
+            wave_sizes = np.bincount(labels[labels >= 0])
+            n_waves = len(set(labels) - {-1})
+            in_wave = float(np.mean(labels >= 0) * 100)
 
-        mlflow.log_metrics(metrics)
+            # Troubleshooting because this is taking so so long
+            print(
+                f"Trial {trial.number}: "
+                f"{n_waves} waves, "
+                f"largest wave: {wave_sizes.max() if wave_sizes.size else 0}",
+                flush=True
+            )
+            # Calculate DBCV
+            if n_waves < 2:
+                dbcv = -1.0
+            else:
+                dbcv = validity_index(X, labels)
 
-    mo.md(f"Logged: {run_name}")
+            metrics = {
+                "percentage of sightings in waves": in_wave,
+                "number of waves": n_waves,
+                "largest wave": int(wave_sizes.max()) if wave_sizes.size else 0,
+                "median wave size": float(np.median(wave_sizes)) if wave_sizes.size else 0,
+                "dbcv": float(dbcv),
+            }
+
+            mlflow.log_params({
+                "eps": eps,
+                "km_per_day": km_per_day,
+                "min_samples": min_samples,
+                "year_min": YEAR_MIN,
+            })
+
+            mlflow.log_metrics(metrics)
+
+            return dbcv
+
+
+    mlflow.set_experiment(f"Batch {BATCH}")
+
+    study = optuna.create_study(
+        direction="maximize"
+    )
+
+    study.optimize(dbscan_experiment, n_trials=100)
     return
 
 
