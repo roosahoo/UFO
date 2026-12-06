@@ -19,18 +19,7 @@ def _():
     from hdbscan.validity import validity_index
 
     DATA_DIR = pathlib.Path.cwd() / "data"
-    return (
-        DATA_DIR,
-        DBSCAN,
-        PCA,
-        mlflow,
-        mo,
-        np,
-        optuna,
-        pl,
-        spearmanr,
-        validity_index,
-    )
+    return DATA_DIR, DBSCAN, PCA, mlflow, mo, np, optuna, pl, spearmanr
 
 
 @app.cell
@@ -139,6 +128,44 @@ def _(
 
 
 @app.cell
+def _(np):
+    # Timeout function, yes it's vibecoded, no I don't know how it works
+
+    import subprocess
+    import sys
+    import tempfile
+
+    def dbcv_with_timeout(X, labels, timeout):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = f"{tmp}/dbcv_input.npz"
+
+            np.savez(path, X=X, labels=labels)
+
+            code = """
+    import sys
+    import numpy as np
+    from hdbscan.validity import validity_index
+
+    with np.load(sys.argv[1]) as data:
+        score = validity_index(data["X"], data["labels"])
+
+    print(float(score))
+    """
+
+            result = subprocess.run(
+                [sys.executable, "-c", code, path],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=True,
+            )
+
+            return float(result.stdout.strip().splitlines()[-1])
+
+    return dbcv_with_timeout, subprocess
+
+
+@app.cell
 def _(mo):
     # Click to log the experiment results to MLFlow
 
@@ -153,20 +180,22 @@ def _(mo):
 @app.cell
 def _(
     YEAR_MIN,
+    dbcv_with_timeout,
     find_waves,
     log_button,
     mlflow,
     mo,
     np,
     optuna,
+    subprocess,
     t_days,
-    validity_index,
     x_km,
     y_km,
 ):
     mo.stop(not log_button.value)
 
     BATCH = 1
+    DBCV_TIMEOUT = 5
 
     MIN_EPS = 58.0
     MAX_EPS = 62.0
@@ -186,45 +215,36 @@ def _(
             "km_per_day", MIN_KM_PER_DAY, MAX_KM_PER_DAY
         )
 
+        # MLFlow
         with mlflow.start_run(
             run_name=f"Batch {BATCH} Run {trial.number}"
         ):
-            # Run clustering
             labels = find_waves(
                 x_km, y_km, t_days, eps, km_per_day, min_samples
             )
 
-            # Reconstruct X for DBCV
+            # reconstructing X like inside the find_waves function for use with DBCV
             X = np.column_stack([
                 x_km, y_km, t_days * km_per_day
             ]).astype(np.float64)
 
-            # Calculate metrics from current trial
             wave_sizes = np.bincount(labels[labels >= 0])
             n_waves = len(set(labels) - {-1})
             in_wave = float(np.mean(labels >= 0) * 100)
 
-            # Troubleshooting because this is taking so so long
+            # confirmation that DBSCAN clustering was successful and we're waiting for DBCV to run
             print(
-                f"Trial {trial.number}: "
-                f"{n_waves} waves, "
-                f"largest wave: {wave_sizes.max() if wave_sizes.size else 0}",
-                flush=True
+                f"Trial {trial.number} done", flush=True
             )
-            # Calculate DBCV
-            if n_waves < 2:
-                dbcv = -1.0
-            else:
-                dbcv = validity_index(X, labels)
 
             metrics = {
                 "percentage of sightings in waves": in_wave,
                 "number of waves": n_waves,
                 "largest wave": int(wave_sizes.max()) if wave_sizes.size else 0,
                 "median wave size": float(np.median(wave_sizes)) if wave_sizes.size else 0,
-                "dbcv": float(dbcv),
             }
 
+            # Log everything we already know
             mlflow.log_params({
                 "eps": eps,
                 "km_per_day": km_per_day,
@@ -234,8 +254,35 @@ def _(
 
             mlflow.log_metrics(metrics)
 
-            return dbcv
+            # DBCV with timeout
+            if n_waves < 2:
+                dbcv = -1.0
+            else:
+                try:
+                    dbcv = dbcv_with_timeout(
+                        X, labels, timeout=DBCV_TIMEOUT
+                    )
+                except subprocess.TimeoutExpired:
+                    dbcv = None
 
+            # recording the outcome
+            if dbcv is None:
+                mlflow.set_tag("timeout", "true")
+                mlflow.set_tag("trial_status", "pruned")
+
+                print(
+                    f"Trial {trial.number}: DBCV timed out",
+                    flush=True
+                )
+            else:
+                mlflow.set_tag("timeout", "false")
+                mlflow.set_tag("trial_status", "complete")
+                mlflow.log_metric("dbcv", float(dbcv))
+
+        # raise TrialPruned if valid DBCV value wasn't returned
+        if dbcv is None:
+            raise optuna.TrialPruned("DBCV timed out")
+        return dbcv
 
     mlflow.set_experiment(f"Batch {BATCH}")
 
