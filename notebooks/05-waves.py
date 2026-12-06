@@ -167,43 +167,116 @@ def _(np):
 
 @app.cell
 def _(mo):
-    # Click to log the experiment results to MLFlow
+    # semi-visual UI to set hyperparamter ranges and batch number + timeout for DBCV
 
-    log_button = mo.ui.run_button(
-        label="run the study + log to mlflow"
+    batch_input = mo.ui.number(
+        start=1,
+        step=1,
+        value=1,
+        label="Batch number"
     )
 
-    log_button
-    return (log_button,)
+    timeout_input = mo.ui.number(
+        start=1,
+        step=1,
+        value=600,
+        label="DBCV timeout"
+    )
+
+    eps_slider = mo.ui.range_slider(
+        start=2.0,
+        stop=100.0,
+        step=0.5,
+        value=[58.0, 62.0],
+        label="EPS",
+        show_value=True,
+        full_width=True
+    )
+
+    samples_slider = mo.ui.range_slider(
+        start=1,
+        stop=100,
+        step=1,
+        value=[3, 7],
+        label="MIN_SAMPLES",
+        show_value=True,
+        full_width=True
+    )
+
+    kpd_slider = mo.ui.range_slider(
+        start=1.0,
+        stop=100.0,
+        step=0.5,
+        value=[18.0, 22.0],
+        label="KM_PER_DAY",
+        show_value=True,
+        full_width=True
+    )
+
+    trials_input = mo.ui.number(
+        start=1,
+        step=1,
+        value=100,
+        label="Number of trials"
+    )
+
+    log_button = mo.ui.run_button(
+        label="RUN!!! 🏃🏃🏃",
+        kind="success",
+        full_width=True
+    )
+
+    mo.vstack([
+        mo.md("## Config"),
+        mo.hstack([batch_input, timeout_input, trials_input]),
+        mo.md("### Hyperparameters"),
+        eps_slider,
+        samples_slider,
+        kpd_slider,
+        log_button
+    ])
+    return (
+        batch_input,
+        eps_slider,
+        kpd_slider,
+        log_button,
+        samples_slider,
+        timeout_input,
+        trials_input,
+    )
 
 
 @app.cell
 def _(
     YEAR_MIN,
+    batch_input,
     dbcv_with_timeout,
+    eps_slider,
     find_waves,
+    kpd_slider,
     log_button,
     mlflow,
     mo,
     np,
     optuna,
+    samples_slider,
     subprocess,
     t_days,
+    timeout_input,
+    trials_input,
     x_km,
     y_km,
 ):
     mo.stop(not log_button.value)
 
-    BATCH = 1
-    DBCV_TIMEOUT = 5
-
-    MIN_EPS = 58.0
-    MAX_EPS = 62.0
-    MIN_MIN_SAMPLES = 3
-    MAX_MIN_SAMPLES = 7
-    MIN_KM_PER_DAY = 18.0
-    MAX_KM_PER_DAY = 22.0
-
+    BATCH = int(batch_input.value)
+    DBCV_TIMEOUT = int(timeout_input.value)
+    N_TRIALS = int(trials_input.value)
+    MIN_EPS, MAX_EPS = eps_slider.value
+    MIN_MIN_SAMPLES, MAX_MIN_SAMPLES = map(
+        int, samples_slider.value
+    )
+    MIN_KM_PER_DAY, MAX_KM_PER_DAY = kpd_slider.value
 
     def dbscan_experiment(trial):
         # Hyperparameter ranges
@@ -290,7 +363,7 @@ def _(
         direction="maximize"
     )
 
-    study.optimize(dbscan_experiment, n_trials=100)
+    study.optimize(dbscan_experiment, n_trials=N_TRIALS)
     return
 
 
