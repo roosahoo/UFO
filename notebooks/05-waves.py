@@ -162,7 +162,7 @@ def _(np):
 
             return float(result.stdout.strip().splitlines()[-1])
 
-    return dbcv_with_timeout, subprocess
+    return dbcv_with_timeout, subprocess, tempfile
 
 
 @app.cell
@@ -220,6 +220,11 @@ def _(mo):
         label="Number of trials"
     )
 
+    consensus_input = mo.ui.checkbox(
+        value=False,
+        label="Consensus clustering (instead of DBCV)"
+    )
+
     log_button = mo.ui.run_button(
         label="RUN!!! 🏃🏃🏃",
         kind="success",
@@ -229,6 +234,8 @@ def _(mo):
     mo.vstack([
         mo.md("## Config"),
         mo.hstack([batch_input, timeout_input, trials_input]),
+        mo.md("**Consensus clustering / co-association vs. DBCV-based validation:**"),
+        consensus_input,
         mo.md("### Hyperparameters"),
         eps_slider,
         samples_slider,
@@ -237,6 +244,7 @@ def _(mo):
     ])
     return (
         batch_input,
+        consensus_input,
         eps_slider,
         kpd_slider,
         log_button,
@@ -250,6 +258,7 @@ def _(mo):
 def _(
     YEAR_MIN,
     batch_input,
+    consensus_input,
     dbcv_with_timeout,
     eps_slider,
     find_waves,
@@ -259,9 +268,12 @@ def _(
     mo,
     np,
     optuna,
+    pl,
     samples_slider,
+    sightings,
     subprocess,
     t_days,
+    tempfile,
     timeout_input,
     trials_input,
     x_km,
@@ -277,6 +289,12 @@ def _(
         int, samples_slider.value
     )
     MIN_KM_PER_DAY, MAX_KM_PER_DAY = kpd_slider.value
+    CONSENSUS_MODE = consensus_input.value
+
+    if CONSENSUS_MODE:
+        SYMBOL = "🤝"
+    else:
+        SYMBOL = "📊"
 
     def dbscan_experiment(trial):
         # Hyperparameter ranges
@@ -296,6 +314,16 @@ def _(
                 x_km, y_km, t_days, eps, km_per_day, min_samples
             )
 
+            # Save info on sightings associated with clusters into a parquet file
+            assignments = pl.DataFrame({
+                "sid": sightings["sid"],
+                "wave": labels
+            })
+            with tempfile.TemporaryDirectory() as tmp:
+                path = f"{tmp}/assignments.parquet"
+                assignments.write_parquet(path)
+                mlflow.log_artifact(path)
+    
             # reconstructing X like inside the find_waves function for use with DBCV
             X = np.column_stack([
                 x_km, y_km, t_days * km_per_day
@@ -327,6 +355,11 @@ def _(
 
             mlflow.log_metrics(metrics)
 
+            # if consensus-based validation is selected, skip DBCV
+            if CONSENSUS_MODE:
+                mlflow.set_tag("purpose", "consensus")
+                return in_wave
+
             # DBCV with timeout
             if n_waves < 2:
                 dbcv = -1.0
@@ -357,10 +390,15 @@ def _(
             raise optuna.TrialPruned("DBCV timed out")
         return dbcv
 
-    mlflow.set_experiment(f"Batch {BATCH}")
+    mlflow.set_experiment(f"Batch {BATCH} {SYMBOL}")
 
     study = optuna.create_study(
-        direction="maximize"
+        direction="maximize",
+        sampler=(
+            optuna.samplers.RandomSampler(seed=333)
+            if CONSENSUS_MODE
+            else optuna.samplers.TPESampler()
+        )
     )
 
     study.optimize(dbscan_experiment, n_trials=N_TRIALS)
