@@ -10,6 +10,8 @@ dependencies = [
     "nicegui>=4.1.0",
     "plotly>=7.2.0",
     "scikit-learn>=1.9.1",
+    "timezonefinder>=9.2.0",
+    "tzdata>=2026.6",
     "vegafusion>=2.0.3",
     "vl-convert-python>=1.9.0.post1",
 ]
