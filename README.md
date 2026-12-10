@@ -91,3 +91,41 @@ marimo edit 01-fetch-clean.py -- new
 - NUFORC sighting reports: [LinkWentz/nuforc-dataset](https://github.com/LinkWentz/nuforc-dataset)
 - Historical US state population: [JoshData/historical-state-population-csv](https://github.com/JoshData/historical-state-population-csv)
 - Place coordinates: [GeoNames](https://www.geonames.org/) (CC BY 4.0)
+
+## Running the NiceGUI app
+
+The NiceGUI version is a separate interface from the Marimo app. From the
+project root, install the project dependencies and make sure the data pipeline
+has been run through notebook `06b-text-similarity.py`. The NiceGUI app reads
+`data/sightings_waves.parquet` and `data/wave_scores.parquet`.
+
+```bash
+uv sync
+uv run python notebooks/nicegui_app.py
+```
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in your browser. Leave the
+terminal running while using the app. Press `Ctrl+C` in the terminal to stop it.
+
+### Using the NiceGUI app
+
+1. Select **ALL** to include every state, or choose one state. **ALL** is the
+   default.
+2. Set the **From year**, **To year**, and **Min. reports per wave** filters.
+   Optionally select **Show only unexplained waves**.
+3. Click **Apply filters** to update the results.
+4. Choose **Wave map** to explore candidate waves on the globe, or
+   **Event Timeline** to play their individual sightings in chronological
+   order. Timeline times are shown in UTC; marker details include the
+   estimated local time and time zone for each city.
+5. In **Event Timeline**, use the speed slider to adjust playback. Its left
+   end is the slower setting (0.5 timeline frames per second); its right end
+   groups events so the filtered timeline takes about one minute to play. The
+   estimate is shown below the slider. Click **Pause** to stop playback and
+   **Resume** to continue. Use the timeline scrubber to jump to a step; the
+   timeline restarts from the beginning after it reaches the end.
+
+The timeline includes sightings that belong to candidate waves matching the
+selected filters. Reported times are interpreted as local to each sighting's
+location and converted to UTC for ordering. The source data does not identify
+time zones explicitly, so this conversion is an estimate.

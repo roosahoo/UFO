@@ -1,11 +1,14 @@
 import json
+from datetime import UTC, datetime, time
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import polars as pl
 from nicegui import app, ui
-
+from timezonefinder import TimezoneFinder
 
 NOTEBOOKS_DIR = Path(__file__).resolve().parent
 DATA_DIR = NOTEBOOKS_DIR.parent / "data"
@@ -198,6 +201,58 @@ GLOBE_HTML = """
 
     .alien-marker.explained { border-color: #9dcfff; }
 
+    .timeline-star {
+        display: grid;
+        place-items: center;
+        width: 12px;
+        height: 12px;
+        color: #ffe66d;
+        font: 12px / 1 system-ui, sans-serif;
+        text-shadow: 0 0 4px #fff, 0 0 12px #ffe66d;
+        pointer-events: none;
+        animation: timeline-flash 0.7s steps(2, end) infinite;
+    }
+
+    @keyframes timeline-flash {
+        50% { opacity: .15; }
+    }
+
+    #timeline-controls {
+        position: absolute;
+        z-index: 11;
+        left: 12px;
+        top: 12px;
+        width: min(520px, calc(100% - 24px));
+        box-sizing: border-box;
+        padding: 14px;
+        border: 1px solid #ffffff99;
+        border-top: 3px solid #fff;
+        background: #080d16f2;
+        color: #fff;
+        font: 13px ui-monospace, Consolas, monospace;
+    }
+
+    #timeline-controls[hidden] { display: none; }
+
+    #timeline-controls button {
+        border: 1px solid #ffffff88;
+        padding: 7px 10px;
+        background: #080d16;
+        color: #fff;
+        font: inherit;
+    }
+
+    #timeline-controls input[type="range"] {
+        width: 100%;
+        margin: 12px 0 4px;
+        accent-color: #9dcfff;
+    }
+
+    #timeline-status {
+        margin-top: 7px;
+        color: #d7e5f4;
+    }
+
     .alien-marker:hover,
     .alien-marker:focus-visible,
     .alien-marker[aria-pressed="true"] {
@@ -285,11 +340,31 @@ GLOBE_HTML = """
             max-height: 55%;
         }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .timeline-star { animation: none; }
+    }
 </style>
 </head>
 <body>
 <div id="earth"></div>
 <div id="message" aria-live="polite"></div>
+
+<section id="timeline-controls" aria-label="Event timeline playback" hidden>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <button id="timeline-pause" type="button">Pause</button>
+        <label for="timeline-speed">Playback speed</label>
+    </div>
+    <input id="timeline-speed" type="range" min="0" max="100" step="1" value="50"
+           aria-label="Playback speed from half speed to one-minute timeline">
+    <div style="display:flex; justify-content:space-between;">
+        <span>0.5x</span><span>≈1 min</span>
+    </div>
+    <div id="timeline-speed-label"></div>
+    <input id="timeline-slider" type="range" min="0" max="0" value="0"
+           aria-label="Timeline event">
+    <div id="timeline-status" aria-live="polite"></div>
+</section>
 
 <section id="wave-panel" aria-labelledby="wave-title" hidden>
     <button id="close-panel" type="button" aria-label="Close wave details">×</button>
@@ -306,8 +381,16 @@ GLOBE_HTML = """
     const details = document.getElementById('wave-details');
     const closeButton = document.getElementById('close-panel');
     const message = document.getElementById('message');
+    const timelineControls = document.getElementById('timeline-controls');
+    const timelinePause = document.getElementById('timeline-pause');
+    const timelineSpeed = document.getElementById('timeline-speed');
+    const timelineSpeedLabel = document.getElementById('timeline-speed-label');
+    const timelineSlider = document.getElementById('timeline-slider');
+    const timelineStatus = document.getElementById('timeline-status');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let selectedMarker = null;
+    let timelineIndex = 0;
+    let playbackTimer = null;
 
     try {
         if (typeof Globe !== 'function') {
@@ -325,7 +408,7 @@ GLOBE_HTML = """
         globe.pointOfView({ lat: data.lat, lng: data.lng, altitude: 2.0 });
 
         const controls = globe.controls();
-        controls.autoRotate = !reducedMotion;
+        controls.autoRotate = data.mode !== 'timeline' && !reducedMotion;
         controls.autoRotateSpeed = 0.42;
         controls.enablePan = false;
 
@@ -368,33 +451,184 @@ GLOBE_HTML = """
             }
 
             selectedMarker = null;
-            controls.autoRotate = !reducedMotion;
+            controls.autoRotate = data.mode !== 'timeline' && !reducedMotion;
         }
 
-        globe
-            .htmlAltitude(0.015)
-            .htmlElement(marker => {
-                const anchor = document.createElement('div');
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = marker.unexplained
-                    ? 'alien-marker'
-                    : 'alien-marker explained';
-                button.textContent = '👽';
-                button.title = `Wave ${marker.wave} · ${marker.reports} reports`;
-                button.setAttribute('aria-label', button.title);
-                button.setAttribute('aria-pressed', 'false');
+        function markerElement(marker) {
+            if (data.mode === 'timeline') {
+                const star = document.createElement('span');
+                star.className = 'timeline-star';
+                star.textContent = '★';
+                star.title = marker.title;
+                star.setAttribute('aria-label', marker.title);
+                return star;
+            }
 
-                button.addEventListener('pointerdown', event => event.stopPropagation());
-                button.addEventListener('click', event => {
-                    event.stopPropagation();
-                    openDetails(marker, button);
-                });
+            const anchor = document.createElement('div');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = marker.unexplained
+                ? 'alien-marker'
+                : 'alien-marker explained';
+            button.textContent = '👽';
+            button.title = marker.title ||
+                `Wave ${marker.wave} · ${marker.reports} reports`;
+            button.setAttribute('aria-label', button.title);
+            button.setAttribute('aria-pressed', 'false');
 
-                anchor.append(button);
-                return anchor;
-            })
-            .htmlElementsData(data.markers);
+            button.addEventListener('pointerdown', event => event.stopPropagation());
+            button.addEventListener('click', event => {
+                event.stopPropagation();
+                openDetails(marker, button);
+            });
+
+            anchor.append(button);
+            return anchor;
+        }
+
+        globe.htmlAltitude(0.015).htmlElement(markerElement);
+
+        if (data.mode === 'timeline') {
+            timelineControls.hidden = false;
+            let playbackSteps = data.timeline;
+
+            function showTimelineStep(index) {
+                timelineIndex = index;
+                const step = playbackSteps[index];
+                timelineSlider.value = String(index);
+                timelineStatus.textContent =
+                    `Event ${index + 1} / ${playbackSteps.length} · ${step.label} · ` +
+                    `${step.markers.reduce((total, marker) => total + marker.reports, 0)} sighting(s)`;
+                globe.htmlElementsData(step.markers);
+            }
+
+            let isPaused = false;
+
+            function buildPlaybackSteps() {
+                const sliderPosition = 1 - Number(timelineSpeed.value) / 100;
+                const fastFrameCount = Math.min(600, data.timeline.length);
+                const frameCount = Math.max(
+                    1,
+                    Math.round(
+                        fastFrameCount +
+                        (data.timeline.length - fastFrameCount) * sliderPosition
+                    )
+                );
+                const grouped = [];
+
+                for (let frame = 0; frame < frameCount; frame += 1) {
+                    const first = Math.floor(frame * data.timeline.length / frameCount);
+                    const last = Math.floor((frame + 1) * data.timeline.length / frameCount);
+                    const start = data.timeline[first];
+                    const end = data.timeline[last - 1];
+                    const cityMarkers = new Map();
+
+                    for (let index = first; index < last; index += 1) {
+                        const step = data.timeline[index];
+                        for (const marker of step.markers) {
+                            const key = `${marker.city}|${marker.state}`;
+                            const existing = cityMarkers.get(key);
+                            if (existing) {
+                                existing.reports += marker.reports;
+                            } else {
+                                cityMarkers.set(key, {
+                                    ...marker,
+                                    title: `${marker.city}, ${marker.state} · ` +
+                                        `${start.label} – ${end.label}`,
+                                });
+                            }
+                        }
+                    }
+
+                    grouped.push({
+                        label: start.label === end.label
+                            ? start.label
+                            : `${start.label} – ${end.label}`,
+                        markers: [...cityMarkers.values()],
+                    });
+                }
+
+                return grouped;
+            }
+
+            function estimatedDurationMs() {
+                const sliderPosition = 1 - Number(timelineSpeed.value) / 100;
+                const fastDuration = 60000;
+                const slowDuration = data.timeline.length * 2000;
+                return fastDuration + (slowDuration - fastDuration) * sliderPosition;
+            }
+
+            function playbackInterval() {
+                return estimatedDurationMs() / playbackSteps.length;
+            }
+
+            function updateSpeedLabel() {
+                const seconds = Math.round(estimatedDurationMs() / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                timelineSpeedLabel.textContent = minutes
+                    ? `Estimated full timeline: ~${minutes} min ${remainingSeconds} s`
+                    : `Estimated full timeline: ~${seconds} s`;
+            }
+
+            function pausePlayback() {
+                if (playbackTimer !== null) clearTimeout(playbackTimer);
+                playbackTimer = null;
+                isPaused = true;
+                timelinePause.textContent = 'Resume';
+            }
+
+            function advanceTimeline() {
+                if (isPaused) return;
+                showTimelineStep((timelineIndex + 1) % playbackSteps.length);
+                playbackTimer = setTimeout(
+                    advanceTimeline,
+                    playbackInterval()
+                );
+            }
+
+            function resumePlayback() {
+                isPaused = false;
+                timelinePause.textContent = 'Pause';
+                if (playbackTimer === null) {
+                    playbackTimer = setTimeout(
+                        advanceTimeline,
+                        playbackInterval()
+                    );
+                }
+            }
+
+            timelinePause.addEventListener('click', () => {
+                if (isPaused) {
+                    resumePlayback();
+                    return;
+                }
+                pausePlayback();
+            });
+
+            timelineSlider.addEventListener('input', () => {
+                pausePlayback();
+                showTimelineStep(Number(timelineSlider.value));
+            });
+
+            timelineSpeed.addEventListener('input', () => {
+                if (playbackTimer !== null) clearTimeout(playbackTimer);
+                playbackTimer = null;
+                playbackSteps = buildPlaybackSteps();
+                timelineSlider.max = String(playbackSteps.length - 1);
+                updateSpeedLabel();
+                showTimelineStep(0);
+                if (!isPaused) resumePlayback();
+            });
+
+            playbackSteps = buildPlaybackSteps();
+            timelineSlider.max = String(playbackSteps.length - 1);
+            updateSpeedLabel();
+            showTimelineStep(0);
+            resumePlayback();
+        } else {
+            globe.htmlElementsData(data.markers);
+        }
 
         closeButton.addEventListener('click', closeDetails);
         document.addEventListener('keydown', event => {
@@ -431,6 +665,11 @@ DETAIL_FIELDS = [
     ("lat", "Latitude"),
     ("lon", "Longitude"),
 ]
+
+
+@lru_cache(maxsize=1)
+def get_timezone_finder():
+    return TimezoneFinder(in_memory=True)
 
 
 def show_hero():
@@ -495,6 +734,7 @@ def show_globe(points):
         )
 
     globe_data = {
+        "mode": "map",
         "markers": markers,
         "lat": float(points["lat"].median()),
         "lng": float(points["lon"].median()),
@@ -514,6 +754,122 @@ def show_globe(points):
 
         ui.html(
             f'<iframe class="earth-frame" title="Interactive Earth wave map" '
+            f'sandbox="allow-scripts" srcdoc="{escape(frame_html, quote=True)}">'
+            f"</iframe>",
+            sanitize=False,
+        ).classes("w-full")
+
+
+def build_timeline(observations):
+    timeline = {}
+    timezone_finder = get_timezone_finder()
+    missing_timezone = 0
+    rows = (
+        observations
+        .select(
+            "wave", "event_date", "hour", "minute", "lat", "lon",
+            "city", "state",
+        )
+        .drop_nulls(["event_date", "hour", "lat", "lon"])
+        .with_columns(pl.col("minute").fill_null(0))
+        .filter(
+            pl.col("hour").is_between(0, 23)
+            & pl.col("minute").is_between(0, 59)
+            & pl.col("lat").is_between(-90, 90)
+            & pl.col("lon").is_between(-180, 180)
+        )
+        .sort(["event_date", "hour", "minute"])
+    )
+
+    for row in rows.iter_rows(named=True):
+        occurred_at = datetime.combine(
+            row["event_date"],
+            time(int(row["hour"]), int(row["minute"])),
+        )
+        timezone_name = timezone_finder.timezone_at(
+            lat=float(row["lat"]),
+            lng=float(row["lon"]),
+        )
+        if timezone_name is None:
+            missing_timezone += 1
+            continue
+
+        local_time = occurred_at.replace(tzinfo=ZoneInfo(timezone_name))
+        utc_time = local_time.astimezone(UTC).replace(second=0, microsecond=0)
+        city = row["city"] or "Unknown city"
+        state = row["state"] or ""
+        city_key = (round(float(row["lat"]), 4), round(float(row["lon"]), 4), city, state)
+        city_markers = timeline.setdefault(utc_time, {})
+        marker = city_markers.get(city_key)
+        if marker is None:
+            marker = {
+                "lat": float(row["lat"]),
+                "lng": float(row["lon"]),
+                "city": city,
+                "state": state,
+                "reports": 0,
+                "title": (
+                    f"{city}, {state} · {local_time:%Y-%m-%d %H:%M %Z} "
+                    f"[{timezone_name}] · {utc_time:%H:%M UTC}"
+                ),
+            }
+            city_markers[city_key] = marker
+        marker["reports"] += 1
+
+    steps = [
+        {
+            "label": occurred_at.strftime("%Y-%m-%d %H:%M UTC"),
+            "markers": list(city_markers.values()),
+        }
+        for occurred_at, city_markers in sorted(timeline.items())
+    ]
+    return steps, missing_timezone
+
+
+def filter_sightings_by_region(sightings, state, years):
+    region_filter = pl.col("year").is_between(*years)
+    selected_state = (state or "ALL").strip().upper()
+    if selected_state != "ALL":
+        region_filter &= pl.col("state") == selected_state
+    return sightings.filter(region_filter)
+
+
+def show_timeline(observations):
+    timeline, missing_timezone = build_timeline(observations)
+    if not timeline:
+        ui.label(
+            "No wave sightings with valid coordinates and time zones are "
+            "available for the timeline."
+        ).classes("text-amber-300")
+        return
+
+    encoded_data = json.dumps(
+        {
+            "mode": "timeline",
+            "markers": [],
+            "timeline": timeline,
+            "lat": float(observations["lat"].median()),
+            "lng": float(observations["lon"].median()),
+        }
+    ).replace("<", "\\u003c")
+    frame_html = GLOBE_HTML.replace("__GLOBE_DATA__", encoded_data)
+
+    with ui.column().classes("globe-panel w-full"):
+        ui.label("Event timeline").classes("hud-heading")
+        ui.label(
+            f"{sum(len(step['markers']) for step in timeline):,} wave sightings · "
+            "timeline in UTC; marker details show local time and zone. "
+            "Local times are assumed from the report's location; ambiguous "
+            "daylight-saving times cannot be resolved from this dataset. "
+            "Use the slider to jump to an event or adjust playback speed."
+        ).classes("text-sm text-slate-200")
+        if missing_timezone:
+            ui.label(
+                f"{missing_timezone:,} sightings omitted because their "
+                "coordinates did not resolve to a time zone."
+            ).classes("text-amber-300")
+        ui.html(
+            f'<iframe class="earth-frame" title="Event timeline on Earth" '
             f'sandbox="allow-scripts" srcdoc="{escape(frame_html, quote=True)}">'
             f"</iframe>",
             sanitize=False,
@@ -643,15 +999,18 @@ def dashboard():
 
     sightings = pl.read_parquet(sightings_file)
     scores = pl.read_parquet(scores_file)
-    states = sorted(sightings["state"].drop_nulls().unique().to_list())
+    available_states = sorted(
+        sightings["state"].drop_nulls().unique().to_list()
+    )
 
-    if not states or sightings["year"].drop_nulls().is_empty():
+    if not available_states or sightings["year"].drop_nulls().is_empty():
         ui.label("No sighting data available.")
         return
 
+    states = ["ALL", *available_states]
     first_year = int(sightings["year"].min())
     last_year = int(sightings["year"].max())
-    default_state = "AZ" if "AZ" in states else states[0]
+    default_state = "ALL"
 
     with ui.card().classes("panel w-full"):
         ui.label("Explore a region").classes("hud-heading")
@@ -672,10 +1031,6 @@ def dashboard():
                 "Min. reports per wave", value=5, min=1, step=1
             ).classes("w-44")
             unexplained = ui.checkbox("Show only unexplained waves")
-
-        ui.button("Apply filters", on_click=lambda: results.refresh()).props(
-            "outline no-caps"
-        )
 
     @ui.refreshable
     def results():
@@ -702,10 +1057,8 @@ def dashboard():
             return
 
         years = (int(start.value), int(end.value))
-        region = sightings.filter(
-            (pl.col("state") == state.value)
-            & pl.col("year").is_between(*years)
-        )
+        selected_state = (state.value or "ALL").strip().upper()
+        region = filter_sightings_by_region(sightings, selected_state, years)
         wave_ids = region.filter(pl.col("wave") >= 0)["wave"].unique().to_list()
         waves = scores.filter(
             pl.col("wave").is_in(wave_ids)
@@ -724,7 +1077,7 @@ def dashboard():
         ).sort("mover_score", descending=True, nulls_last=True)
 
         with ui.row().classes("w-full gap-4"):
-            metric("State", state.value)
+            metric("State", selected_state)
             metric("Sightings", f"{region.height:,}")
             metric("Candidate waves", f"{waves.height:,}")
 
@@ -732,12 +1085,19 @@ def dashboard():
             ui.label("No waves match these filters.").classes("text-slate-200")
             return
 
-        points = waves.filter(
-            pl.col("lat").is_between(-90, 90)
-            & pl.col("lon").is_between(-180, 180)
-        )
-        if not points.is_empty():
-            show_globe(points)
+        if view_mode["value"] == "timeline":
+            wave_observations = (
+                region
+                .filter(pl.col("wave").is_in(waves["wave"].to_list()))
+            )
+            show_timeline(wave_observations)
+        else:
+            points = waves.filter(
+                pl.col("lat").is_between(-90, 90)
+                & pl.col("lon").is_between(-180, 180)
+            )
+            if not points.is_empty():
+                show_globe(points)
 
         ui.label("Candidate waves").classes("hud-heading")
         ui.label(
@@ -771,6 +1131,23 @@ def dashboard():
             row_key="wave",
             pagination=10,
         ).classes("w-full")
+
+    view_mode = {"value": "map"}
+
+    def set_view_mode(mode):
+        view_mode["value"] = mode
+        results.refresh()
+
+    with ui.row().classes("w-full items-center gap-3"):
+        ui.button(
+            "Apply filters", on_click=lambda: results.refresh()
+        ).props("outline no-caps")
+        ui.button(
+            "Wave map", on_click=lambda: set_view_mode("map")
+        ).props("outline no-caps")
+        ui.button(
+            "Event Timeline", on_click=lambda: set_view_mode("timeline")
+        ).props("outline no-caps")
 
     results()
 
