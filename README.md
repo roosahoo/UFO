@@ -129,3 +129,36 @@ The timeline includes sightings that belong to candidate waves matching the
 selected filters. Reported times are interpreted as local to each sighting's
 location and converted to UTC for ordering. The source data does not identify
 time zones explicitly, so this conversion is an estimate.
+
+## Running consensus clustering with MLflow
+
+The experimental DBSCAN consensus notebook logs each run to a local MLflow
+experiment. MLflow is included in the project dependencies. From the project
+root, install or update the environment after pulling the project changes:
+
+```bash
+uv sync
+```
+
+Run the consensus notebook interactively in Marimo:
+
+```bash
+uv run marimo edit notebooks/05-consensus-clustering.py
+```
+
+Run the notebook cells from top to bottom. Each execution creates an MLflow run in the `ufo-dbscan-consensus` experiment
+and writes the Parquet outputs described in the notebook. Run metadata is
+stored in the local `mlflow.db` SQLite database, and artifacts are stored
+locally under `mlruns/`. Both paths are ignored by Git.
+
+To browse the recorded runs, leave the notebook closed or running as needed,
+open a second terminal in the project root, and start the MLflow UI:
+
+```bash
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+```
+
+Then open [http://127.0.0.1:5000](http://127.0.0.1:5000). Stop the MLflow UI
+with `Ctrl+C` in its terminal. To run the notebook without the Marimo editor,
+use `uv run python notebooks/05-consensus-clustering.py`; it logs to the same
+local experiment.
