@@ -304,19 +304,22 @@ def _(mo):
 def _(mo):
     ## Parameters for track candidates
 
-    track_rho_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.7, show_value=True, label='Track correlation')
-    track_shape_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.5, show_value=True, label='Shape share')
+    track_rho_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.7, show_value=True, label='Track correlation', full_width=True)
+    track_shape_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.5, show_value=True, label='Shape share', full_width=True)
     track_n_input = mo.ui.number(start=2, step=1, value=8, label='Minimum reports')
     track_span_input = mo.ui.number(start=0, step=1, value=20, label='Minimum span (km)')
     track_days_input = mo.ui.number(start=1, step=1, value=14, label='Chained after (days)')
+    track_button = mo.ui.run_button(label="Run track test thing", full_width=True, kind="success")
 
     mo.vstack([
         mo.md("## Track Candidates"),
         track_rho_input,
         track_shape_input,
         mo.hstack([track_n_input, track_span_input, track_days_input]),
+        track_button
     ])
     return (
+        track_button,
         track_days_input,
         track_n_input,
         track_rho_input,
@@ -329,6 +332,7 @@ def _(mo):
 def _(
     mo,
     pl,
+    track_button,
     track_days_input,
     track_n_input,
     track_rho_input,
@@ -337,6 +341,8 @@ def _(
     wave_summary,
 ):
     # Flag track candidates (thresholds are a starting point, tune by reading summaries)
+
+    mo.stop(not track_button.value)
 
     candidates = wave_summary.with_columns(
         (
@@ -514,13 +520,21 @@ def _(DATA_DIR, candidates, mo, waves_df):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ---
+    """)
+    return
+
+
 @app.cell
 def _(mo):
     consensus_runs_input = mo.ui.number(start=1, stop=27, step=1, value=12, label='Runs')
-    consensus_fraction_input = mo.ui.slider(start=0.05, stop=1.0, step=0.05, value=0.8, show_value=True, label='Sample fraction')
-    consensus_support_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.65, show_value=True, label='Support threshold')
-    consensus_jaccard_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.05, show_value=True, label='Minimum Jaccard')
-    consensus_variation_input = mo.ui.slider(start=0.05, stop=0.95, step=0.05, value=0.25, show_value=True, label='Parameter variation (fraction)')
+    consensus_fraction_input = mo.ui.slider(start=0.05, stop=1.0, step=0.05, value=0.8, show_value=True, label='Sample fraction', full_width=True)
+    consensus_support_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.65, show_value=True, label='Support threshold', full_width=True)
+    consensus_jaccard_input = mo.ui.slider(start=0.0, stop=1.0, step=0.05, value=0.05, show_value=True, label='Minimum Jaccard', full_width=True)
+    consensus_variation_input = mo.ui.slider(start=0.05, stop=0.95, step=0.05, value=0.25, show_value=True, label='Parameter variation (fraction)', full_width=True)
     consensus_delta_input = mo.ui.number(start=1, step=1, value=1, label='MIN_SAMPLES variation')
     consensus_seed_input = mo.ui.number(start=0, step=1, value=333, label='Random seed')
     consensus_button = mo.ui.run_button(label='Run consensus analysis', kind='success', full_width=True)
