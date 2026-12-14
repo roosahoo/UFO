@@ -302,8 +302,10 @@ def _(DATA_CLEAN_PATH, VALID_STATES, YEAR_CUTOFF, df_loaded, df_raw, mo, pl):
 
 
 @app.cell
-def _(DATA_CLEAN_PATH, POPULATION_DATA_PATH, pl):
+def _(DATA_CLEAN_PATH, POPULATION_DATA_PATH, cleanup_done, mo, pl):
     # Load the population data to a dataframe for normalization of sighting counts
+
+    mo.stop (not cleanup_done)
 
     sighting_df = pl.read_csv(
         DATA_CLEAN_PATH
