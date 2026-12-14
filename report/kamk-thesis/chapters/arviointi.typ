@@ -1,0 +1,29 @@
+= Arviointi
+
+== Arvioinnin tavoitteet ja menetelmät 
+
+Arvioinnissa tarkasteltiin, täyttyivätkö projektisuunnitelmassa määritetyt vaatimukset. Arvioinnissa tarkasteltiin näin ollen aineiston käsittelyä, ryhmittelyn toimivuutta, tulosten esittämistä käyttöliittymässä sekä analyysiputken uudelleenajettavuutta.
+
+== Aineiston arviointi
+
+Aineiston käsittelyä arvioitiin suorittamalla notebookit dokumentoidussa järjestyksessä. Tästä tuloksena odotettiin asianmukaisia parquet-tiedostoja, jotka myöhemmin olivat käytössä käyttöliittymässä. Parquet-tiedostot onnistuttiin tuottamaan ilman virheellisiä rivimääriä tai yhteensopivuusongelmia. Geokoodaus tarkastettiin vertaamalla tuotettuja koordinaatteja alkuperäisiin kaupunkien koordinaatteihin. Geokoodaus onnistui odotetusti, ja paikannetut havainnot siirttyivät osaksi analyysia.
+
+== Havaintojen ryhmittelyn arvointi
+
+DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muutuumaan, kun aikajärjestystä vaihdettiin. 
+
+Havaintoalueiden muodostumista arvioitiin myös konsensusklusteroinnilla, jossa parametrimuutosten avulla tarkasteltiin sitä, mitkä havainnot sijoittuivat useasti samoihin klustereihin. Näin saatiin rajattua pois mahdollisia satunnaisia havaintoja.
+
+== Käyttöliittymän arviointi
+
+Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sekä muuttamalla tarkasteltavaa aikaväliä, havaintojen vähimmäismäärää ja klusterityyppien lukumäärää. Lisäksi arvioitiin visuaalista esitystäpiilottamalla havainnot, joille oli annettu arkinen selitys. Tarkistimme myös, että kartta, tapahtumalista ja raportit vastasivat suodattimia. Arvioimme myös sitä, että epävarmuustekijät näyttäytyivät kättöliittymässä siten, ettei käyttäjä luulisi käyttöliittymän esittämien tulosten olevan todisteita siitä, että raportit koskivat samaa kohdetta.
+
+== Epävarmuuksien arviointi
+
+Epävarmuutta lisäsi se, että havaintojen sijainti perustui kaupunkien keskipisteisiin. Tästä syystä mahdollisesti lähelle kaupunkia raportoidut havainnot ovat voineet hajautua eri klustereihin. Aineistoon kuului myös virheellisiä tai puutteellisia raportteja, jotka jouduttiin jättämään pois analyysistä. 
+
+Myös havaintojen määrän aiheuttama epävarmuus huomioitiin suhteuttamalla raporttien määrä 10 000 asukasta kohden. Mahdolliset havaintoryhmien arkiset selitykset olivat suuntaa antavia, eivät varmistettua tietoa. Tämä on myöskin otettu huomioon epävarmuuden arvioinnissa siten, että tiedostettiin etteivät raportit välttämättä koskeneet samaa kohdetta, vaikka ne muodostivatkin klusterin.
+
+== Toistettavuuden arviointi
+
+Toistettavuutta arvioitiin siten, että analyysiputki ajettiin dokumentoidun ohjeistuksen mukaisesti. Analyysiputki toimi odotetusti, sillä tuotoksena siitä saatiin odotetut parquet-tiedostot.
