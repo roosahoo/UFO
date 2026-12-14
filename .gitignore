@@ -3,3 +3,7 @@ __pycache__/
 .marimo/
 mlflow.db
 mlruns/
+*.csv
+*.parquet
+*.npy
+*.npz
