@@ -12,10 +12,10 @@
   // cover-image: false,                                                      // Optional; explicitly disable the cover image entirely
 
   // Suomenkieliset tiedot
-  title: "Opinnäytetyön otsikko suomeksi",
-  degree-title: "Tradenomi (AMK)",
-  degree-programme: "Tietojenkäsittely",
-  keywords-fi: ("aerosolifysiikka", "avainsana 2", "avainsana 3"),
+  title: "UFO Spotter -sovelluksen kehittäminen ja arviointi",
+  degree-title: "ICT-insinööri (AMK)",
+  degree-programme: "Tietotekniikka",
+  keywords-fi: ("koneoppiminen", "konsensusklusterointi", "NiceGUI"),
   abstract-fi: [
     Tähän tulee opinnäytetyön suomenkielinen tiivistelmä. Typst sallii kappalejakojen tekemisen yksinkertaisesti jättämällä tyhjän rivin tekstien väliin.
 
