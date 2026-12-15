@@ -22,7 +22,7 @@ Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sek�
 
 Epävarmuutta lisäsi se, että havaintojen sijainti perustui kaupunkien keskipisteisiin. Tästä syystä mahdollisesti lähelle kaupunkia raportoidut havainnot ovat voineet hajautua eri klustereihin. Aineistoon kuului myös virheellisiä tai puutteellisia raportteja, jotka jouduttiin jättämään pois analyysistä. 
 
-Myös havaintojen määrän aiheuttama epävarmuus huomioitiin suhteuttamalla raporttien määrä 10 000 asukasta kohden. Mahdolliset havaintoryhmien arkiset selitykset olivat suuntaa antavia, eivät varmistettua tietoa. Tämä on myöskin otettu huomioon epävarmuuden arvioinnissa siten, että tiedostettiin etteivät raportit välttämättä koskeneet samaa kohdetta, vaikka ne muodostivatkin klusterin.
+Myös havaintojen määrän aiheuttama epävarmuus huomioitiin suhteuttamalla raporttien määrä 100 000 asukasta kohden. Mahdolliset havaintoryhmien arkiset selitykset olivat suuntaa antavia, eivät varmistettua tietoa. Tämä on myöskin otettu huomioon epävarmuuden arvioinnissa siten, että tiedostettiin etteivät raportit välttämättä koskeneet samaa kohdetta, vaikka ne muodostivatkin klusterin.
 
 == Toistettavuuden arviointi
 
