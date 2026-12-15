@@ -3,7 +3,7 @@
 
 == Projektin määrittely
 
-Projektin tavoitteena oli kehittää sovellus, jonka avulla voitiin tarkastella UFO-havaintoja alueittain. Alueeski päädyttiin rajaamaan Yhdysvallat, sillä merkittävä enemmistö raportoiduista havainnoista sijoittui sinne. Projektissa tutkittiin erityisesti sitä, muodostivatko raportit ajallisesti ja alueellisesti läheisiä ryhmiä, eli havaintoaaltoja. 
+Projektin tavoitteena oli kehittää sovellus, jonka avulla voitiin tarkastella UFO-havaintoja alueittain. Alueeksi päädyttiin rajaamaan Yhdysvallat, sillä merkittävä enemmistö raportoiduista havainnoista sijoittui sinne. Projektissa tutkittiin erityisesti sitä, muodostivatko raportit ajallisesti ja alueellisesti läheisiä ryhmiä, eli havaintoaaltoja. 
 
 Projektin tuotoksena syntyi aineiston käsittely- ja analyysiputki sekä käyttöliittymä tulosten tarkasteluun. Aineisto siivottiin, siihen yhdistettiin kaupunkien koordinaatteja ja havintoja ryhmiteltiin käyttäen DBSCAN-menetelmää. 
 
