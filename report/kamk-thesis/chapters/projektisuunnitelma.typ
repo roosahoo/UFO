@@ -47,6 +47,8 @@ Projektiin liittyi seuraavanlaisia riskejä ja rajoitteita:
 
 - Sijaintitiedon epätarkkuus: Raporttien sijainnit perustuivat kaupunkien keskipisteisiin, mikä saattoi aiheuttaa virheellisiä tuloksia erityisesti kaupunkien läheisyydessä.
 
+- Aikavyöhykeongelmat: Raporteissa ei ole ilmoitettu aikavyöhykkeitä ja ne arvioitiin sijaintitietojen perusteella. Tämä ja esimerkiksi kesäaikamuutokset ovat voineet aiheuttaa vierheitä Event timeline -näkymässä. Tämä tuotiin käyttöliittymässä esiin sanallisesti.
+
 - Raporttien määrä: Tiheämmin asutetuilla alueilla saattoi esiintyä enemmän raportteja. Tämä huomioitiin suhteuttamalla raporttien määrä väestöön.
 
 - Klusterointiparametrit: DBSCAN-menetelmän parametrit vaikuttivat havaintoryhmien muodostumiseen. Parametrit valittiin useiden kokeilujen perusteella konsensusklusterointia käyttäen.
