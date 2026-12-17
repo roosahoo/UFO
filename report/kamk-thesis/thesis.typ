@@ -7,50 +7,34 @@
   // Perustiedot
   authors: ("Muksinova Takhmina, Hamula Roosa, Salmi Leevi, Havukainen Laura",),
   date: datetime.today(),
-  language: language,
-  // cover-image: image("my-custom-cover.jpg", alt: "My custom cover image"), // Optional; defaults to package asset
-  // cover-image: false,                                                      // Optional; explicitly disable the cover image entirely
+  language: "fi",
+  cover-image: image("cover.png", alt: "Kuvassa 3D-visualisoitu maapallo, jossa Yhdysvaltojen kartan päällä näkyy alien-emojeita."), 
+
 
   // Suomenkieliset tiedot
-  title: "UFO Spotter -sovelluksen kehittäminen ja arviointi",
+  title: "UFO Spotter -sovellus UFO-havaintojen tarkasteluun",
   degree-title: "ICT-insinööri (AMK)",
   degree-programme: "Tietotekniikka",
   keywords-fi: ("koneoppiminen", "konsensusklusterointi", "NiceGUI"),
   abstract-fi: [
-    Tähän tulee opinnäytetyön suomenkielinen tiivistelmä. Typst sallii kappalejakojen tekemisen yksinkertaisesti jättämällä tyhjän rivin tekstien väliin.
-
-    Tämä tässä on toinen kappale tiivistelmässä.
+    Projektissa kehitettiin sovellus, jonka avulla voitiin tarkastella NUFORC:n datan UFO-havaintoja alueittain. Datasta etsittiin mahdollisia havaintoaaltoja, eli ajallisesti ja alueellisesti lähekkäin sijoittuvia havaintoja. Havaintoaallot muodostettiin klusteroimalla DBSCAN-menetelmää käyttäen. 
   ],
 
   // Englanninkieliset tiedot
-  title-en: "The title of the thesis in English",
-  degree-title-en: "Bachelor of Business Administration",
-  degree-programme-en: "Business Information Technology",
-  keywords-en: ("aerosol physics", "keyword 2", "keyword 3"),
+  title-en: "UFO Spotter application for examining UFO sightings",
+  degree-title-en: "ICT Engineer (Bachelor's degree)",
+  degree-programme-en: "Information and Communication Technology",
+  keywords-en: ("machine learning", "consensus clustering", "NiceGUI"),
   abstract-en: [
-
-    #lorem(50)
-
-    #lorem(30)
-
-    #lorem(70)
+    The project involved the development of an application for regionally examining UFO sightings from NUFORC data. The data was analyzed to identify potential sighting waves, which are sightings that occur close together in time and space. These sighting waves were formed by clustering using the DBSCAN method.
   ],
 
   // Alkusanat (valinnainen)
   foreword: [
-    Tähän voit kirjoittaa opinnäytetyön alkusanat, esimerkiksi kiitokset ohjaajalle, toimeksiantajalle tai muille tahoille.
+    Kiitokset ohjaajillemme, jotka antoivat meille arvokkaita vinkkejä ja kehitysideoita projektin aikana.
   ],
 
-  // Symboliluettelo (valinnainen)
-  symbols: (
-    ("AMK", "Ammattikorkeakoulu"),
-    ("API", "Application Programming Interface"),
-  ),
 )
-
-/*
-  Tästä alkaa opinnäytetyön varsinainen sisältö. Jokainen kappale on oma tiedostonsa, joka tuodaan tähän päädokumenttiin. Tiedostot sijaitsevat kansiossa `src/chapters/`. Kappaleiden järjestystä voi muuttaa muuttamalla tuontijärjestystä. Nämä tiedostot ja niiden sisällön kirjoittaminen on sinun tehtäväsi opinnäytetyön kirjoittajana.
-*/
 
 #include "chapters/johdanto.typ"
 #include "chapters/projektisuunnitelma.typ"
@@ -60,17 +44,17 @@
 #include "chapters/johtopäätökset.typ"
 
 #template.render-ai-usage(
-  language: language,
-  tools: [(Syötä tiedot tähän)],
-  usage: [(Kuvaa tähän, mihin tarkoitukseen ja miten tekoälyä on käytetty opinnäytetyössä ja opinnäytetyöprosessin eri vaiheissa.)],
-  place-date: [dd.mm.yyyy],
-  author: [Xxxxxx Yyyyyyyyyyy],
+  language: "fi",
+  tools: [ChatGPT, GitHub Copilot, Claude],
+  usage: [Tiimi käytti tekoälyä eri tavoin tarpeen mukaan projektin aikana niin ideoiden ja menetelmien etsinnässä ja arvioinnissa kuin koodin kirjoittamisen tukena. Eri jäsenet käyttivät tekoälyä eri verran],
+  place-date: [17.12.2026],
+  author: [Tiimi 10],
 )
 
 #template.render-bibliography(
-  language: language,
+  language: "fi",
   source: path("references.bib"),
-  // cover_image_source: "Photo by John Doe on Unsplash (CC-BY 4.0). URL: https://unsplash.com...", // Uncomment and fill if using a custom cover image
+  cover_image_source: "Screeshot from the application built in the project", 
 )
 
 // Arabic page numbers stop here; appendix pages carry their own "Liite N i/total" numbering.
