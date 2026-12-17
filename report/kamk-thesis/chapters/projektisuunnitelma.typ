@@ -22,14 +22,15 @@ Vaatimusten täyttymistä arvioitiin tarkastelemalla, tuottiko analyysiputki kä
 
 Projekti toteutettiin vaiheittain Scrum-menetelmää käyttäen. Ensin tutustuttiin havaintoaineistoon ja määriteltiin, millaisia kysymyksiä sillä haluttiin tutkia. Tämän jälkeen aineisto siivottiin, ja havaintopaikkoihin yhdistettiin koordinaatit. Seuraavaksi toteutettiin havaintojen ryhmittely, ryhmien ominaisuuksien tarkastelu ja konsensusklusterointi. Lopuksi analyysin tulokset koottiin käyttöliittymään, testattiin ja dokumentoitiin. Projektin etenemistä seurattiin säännöllisissä sprinttikokouksissa, joissa tarkasteltiin edistymistä, mahdollisia ongelmia ja seuraavia tehtäviä.
 
-| Sprint | Työvaihe |
-| ---- | ---- |
-| 0 | Projektin ideointi |
-| 1 | Dataan tutustuminen ja pipeline |
-| 2 | Koneoppimismalli |
-| 3 | Käyttöliittymä, MLOps, mallikehitys |
-| 4 | Arvointi, dokumentointi ja viimeistely |
-
+#table(
+  columns: 2,
+  [*Sprint*], [*Työvaihe*],
+  [0], [Projektin ideointi],
+  [1], [Dataan tutustuminen ja pipeline],
+  [2], [Koneoppimismalli],
+  [3], [Käyttöliittymä, MLOps, mallikehitys],
+  [4], [Arvointi, dokumentointi ja viimeistely],
+)
 
 == Resurssit ja viestintä 
 
