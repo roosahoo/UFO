@@ -10,13 +10,13 @@ Aineiston käsittelyä arvioitiin suorittamalla notebookit dokumentoidussa järj
 
 == Havaintojen ryhmittelyn arvointi
 
-DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muutuumaan, kun aikajärjestystä vaihdettiin. 
+DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muutuumaan aikajärjestyksen muuttuessa. 
 
 Havaintoalueiden muodostumista arvioitiin myös konsensusklusteroinnilla, jossa parametrimuutosten avulla tarkasteltiin sitä, mitkä havainnot sijoittuivat useasti samoihin klustereihin. Näin saatiin rajattua pois mahdollisia satunnaisia havaintoja.
 
 == Käyttöliittymän arviointi
 
-Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sekä muuttamalla tarkasteltavaa aikaväliä, havaintojen vähimmäismäärää ja klusterityyppien lukumäärää. Lisäksi arvioitiin visuaalista esitystäpiilottamalla havainnot, joille oli annettu arkinen selitys. Tarkistimme myös, että kartta, tapahtumalista ja raportit vastasivat suodattimia. Arvioimme myös sitä, että epävarmuustekijät näyttäytyivät kättöliittymässä siten, ettei käyttäjä luulisi käyttöliittymän esittämien tulosten olevan todisteita siitä, että raportit koskivat samaa kohdetta.
+Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sekä muuttamalla tarkasteltavaa aikaväliä, havaintojen vähimmäismäärää ja klusterityyppien lukumäärää. Lisäksi arvioitiin visuaalista esitystä piilottamalla havainnot, joille oli annettu arkinen selitys. Tarkistimme myös, että kartta, tapahtumalista ja raportit vastasivat suodattimia. Arvioimme myös sitä, että epävarmuustekijät näyttäytyivät kättöliittymässä riittävän selkeästi, ettei käyttäjä luulisi käyttöliittymän esittämien tulosten olevan todisteita siitä, että raportit koskisivat samaa kohdetta.
 
 == Epävarmuuksien arviointi
 
@@ -26,4 +26,4 @@ Myös havaintojen määrän aiheuttama epävarmuus huomioitiin suhteuttamalla ra
 
 == Toistettavuuden arviointi
 
-Toistettavuutta arvioitiin siten, että analyysiputki ajettiin dokumentoidun ohjeistuksen mukaisesti. Analyysiputki toimi odotetusti, sillä tuotoksena siitä saatiin odotetut parquet-tiedostot.
+Toistettavuutta arvioitiin siten, että analyysiputki ajettiin dokumentoidun ohjeistuksen mukaisesti. Analyysiputki toimi odotetusti, sillä tuotoksena siitä saatiin odotetut parquet-tiedostot. 
