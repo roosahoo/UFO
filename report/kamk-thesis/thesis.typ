@@ -15,7 +15,7 @@
   title: "UFO Spotter -sovellus UFO-havaintojen tarkasteluun",
   degree-title: "ICT-insinööri (AMK)",
   degree-programme: "Tietotekniikka",
-  keywords-fi: ("koneoppiminen", "konsensusklusterointi", "NiceGUI"),
+  keywords-fi: ("koneoppiminen", "klusterointi", "NiceGUI"),
   abstract-fi: [
     Projektissa kehitettiin sovellus, jonka avulla voitiin tarkastella NUFORC:n datan UFO-havaintoja alueittain. Datasta etsittiin mahdollisia havaintoaaltoja, eli ajallisesti ja alueellisesti lähekkäin sijoittuvia havaintoja. Havaintoaallot muodostettiin klusteroimalla DBSCAN-menetelmää käyttäen. 
   ],
@@ -24,14 +24,14 @@
   title-en: "UFO Spotter application for examining UFO sightings",
   degree-title-en: "ICT Engineer (Bachelor's degree)",
   degree-programme-en: "Information and Communication Technology",
-  keywords-en: ("machine learning", "consensus clustering", "NiceGUI"),
+  keywords-en: ("machine learning", "clustering", "NiceGUI"),
   abstract-en: [
     The project involved the development of an application for regionally examining UFO sightings from NUFORC data. The data was analyzed to identify potential sighting waves, which are sightings that occur close together in time and space. These sighting waves were formed by clustering using the DBSCAN method.
   ],
 
   // Alkusanat (valinnainen)
   foreword: [
-    Kiitokset ohjaajillemme, jotka antoivat meille arvokkaita vinkkejä ja kehitysideoita projektin aikana.
+    Kiitokset Janille ja Mikolle, ohjaajillemme, jotka antoivat meille arvokkaita vinkkejä ja kehitysideoita projektin aikana.
   ],
 
 )
@@ -56,19 +56,3 @@
   source: path("references.bib"),
   cover_image_source: "Screeshot from the application built in the project", 
 )
-
-// Arabic page numbers stop here; appendix pages carry their own "Liite N i/total" numbering.
-#set page(numbering: none)
-
-#let appendix-items = (
-  (
-    title: "Sparkin asennus Windows-koneille",
-    content: [#lorem(140)], // Can be of any length now
-  ),
-  (
-    title: "Toinen esimerkkiliite",
-    content: include "appendices/toinen_liite.typ", // Cleaner to split large appendices
-  ),
-)
-
-#template.render-appendices(language: language, items: appendix-items)
