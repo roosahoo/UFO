@@ -29,7 +29,7 @@ Projekti toteutettiin vaiheittain Scrum-menetelmää käyttäen. Ensin tutustutt
   [1], [Dataan tutustuminen ja pipeline],
   [2], [Koneoppimismalli],
   [3], [Käyttöliittymä, MLOps, mallikehitys],
-  [4], [Arvointi, dokumentointi ja viimeistely],
+  [4], [Arviointi, dokumentointi ja viimeistely],
 )
 
 == Resurssit ja viestintä 
@@ -38,7 +38,7 @@ Projektin keskeisiä teknisiä resursseja olivat Python, scikit-learn, Polars, M
 
 Projektissa käytettiin NUFORC-havaintoraportteja, historiallista osavaltiokohtaista väestöaineistoa sekä GeoNames-paikannustietoja.
 
-Tiimin sisäinen viestintä hoidettiin Teamsissä ja tiimin omassa WhatsApp-rymässä. Työn etenemistä seurattiin säännöllisissä sprinttikokouksissa, joissa tarkasteltiin edistymistä, mahdollisia ongelmia ja seuraavia tehtäviä. Projektin tuloksia esiteltiin ohjaajalle ja toimeksiantajalle säännöllisesti.
+Tiimin sisäinen viestintä hoidettiin Teamsissä ja tiimin omassa WhatsApp-ryhmässä. Työn etenemistä seurattiin säännöllisissä sprinttikokouksissa, joissa tarkasteltiin edistymistä, mahdollisia ongelmia ja seuraavia tehtäviä. Projektin tuloksia esiteltiin ohjaajalle ja toimeksiantajalle säännöllisesti.
 
 == Riskienhallinta
 
@@ -48,13 +48,13 @@ Projektiin liittyi seuraavanlaisia riskejä ja rajoitteita:
 
 - Sijaintitiedon epätarkkuus: Raporttien sijainnit perustuivat kaupunkien keskipisteisiin, mikä saattoi aiheuttaa virheellisiä tuloksia erityisesti kaupunkien läheisyydessä.
 
-- Aikavyöhykeongelmat: Raporteissa ei ole ilmoitettu aikavyöhykkeitä ja ne arvioitiin sijaintitietojen perusteella. Tämä ja esimerkiksi kesäaikamuutokset ovat voineet aiheuttaa vierheitä Event timeline -näkymässä. Tämä tuotiin käyttöliittymässä esiin sanallisesti.
+- Aikavyöhykeongelmat: Raporteissa ei ole ilmoitettu aikavyöhykkeitä ja ne arvioitiin sijaintitietojen perusteella. Tämä ja esimerkiksi kesäaikamuutokset ovat voineet aiheuttaa virheitä Event timeline -näkymässä. Tämä tuotiin käyttöliittymässä esiin sanallisesti.
 
 - Raporttien määrä: Tiheämmin asutetuilla alueilla saattoi esiintyä enemmän raportteja. Tämä huomioitiin suhteuttamalla raporttien määrä väestöön.
 
 - Klusterointiparametrit: DBSCAN-menetelmän parametrit vaikuttivat havaintoryhmien muodostumiseen. Parametrit valittiin useiden kokeilujen perusteella konsensusklusterointia käyttäen.
 
-- Arkisten seltysten virheet: Ryhälle annettu mahdollinen selitys oli suuntaa antava luokitus, ei varmistettu tieto siitä, että raportit koskivat arvioitua kohdetta.
+- Arkisten selitysten virheet: Ryhmälle annettu mahdollinen selitys oli suuntaa antava luokitus, ei varmistettu tieto siitä, että raportit koskivat arvioitua kohdetta.
 
 - Analyysin tulosten tulkinta: Tulokset esitettiin mahdollisina havaintoryhminä, ei todisteina siitä, että raportit olisivat koskeneet keskenään samaa kohdetta.
 

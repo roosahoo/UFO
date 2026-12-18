@@ -6,17 +6,17 @@ Arvioinnissa tarkasteltiin, täyttyivätkö projektisuunnitelmassa määritetyt 
 
 == Aineiston arviointi
 
-Aineiston käsittelyä arvioitiin suorittamalla notebookit dokumentoidussa järjestyksessä. Tästä tuloksena odotettiin asianmukaisia parquet-tiedostoja, jotka myöhemmin olivat käytössä käyttöliittymässä. Parquet-tiedostot onnistuttiin tuottamaan ilman virheellisiä rivimääriä tai yhteensopivuusongelmia. Geokoodaus tarkastettiin vertaamalla tuotettuja koordinaatteja alkuperäisiin kaupunkien koordinaatteihin. Geokoodaus onnistui odotetusti, ja paikannetut havainnot siirttyivät osaksi analyysia.
+Aineiston käsittelyä arvioitiin suorittamalla notebookit dokumentoidussa järjestyksessä. Tästä tuloksena odotettiin asianmukaisia parquet-tiedostoja, jotka myöhemmin olivat käytössä käyttöliittymässä. Parquet-tiedostot onnistuttiin tuottamaan ilman virheellisiä rivimääriä tai yhteensopivuusongelmia. Geokoodaus tarkastettiin vertaamalla tuotettuja koordinaatteja alkuperäisiin kaupunkien koordinaatteihin. Geokoodaus onnistui odotetusti, ja paikannetut havainnot siirtyivät osaksi analyysia.
 
-== Havaintojen ryhmittelyn arvointi
+== Havaintojen ryhmittelyn arviointi
 
-DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muutuumaan aikajärjestyksen muuttuessa. 
+DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muuttumaan aikajärjestyksen muuttuessa. 
 
 Havaintoalueiden muodostumista arvioitiin myös konsensusklusteroinnilla, jossa parametrimuutosten avulla tarkasteltiin sitä, mitkä havainnot sijoittuivat useasti samoihin klustereihin. Näin saatiin rajattua pois mahdollisia satunnaisia havaintoja.
 
 == Käyttöliittymän arviointi
 
-Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sekä muuttamalla tarkasteltavaa aikaväliä, havaintojen vähimmäismäärää ja klusterityyppien lukumäärää. Lisäksi arvioitiin visuaalista esitystä piilottamalla havainnot, joille oli annettu arkinen selitys. Tarkistimme myös, että kartta, tapahtumalista ja raportit vastasivat suodattimia. Arvioimme myös sitä, että epävarmuustekijät näyttäytyivät kättöliittymässä riittävän selkeästi, ettei käyttäjä luulisi käyttöliittymän esittämien tulosten olevan todisteita siitä, että raportit koskisivat samaa kohdetta.
+Käyttöliittymää arvioitiin valitsemalla eri osavaltioita ja hakualueita sekä muuttamalla tarkasteltavaa aikaväliä, havaintojen vähimmäismäärää ja klusterityyppien lukumäärää. Lisäksi arvioitiin visuaalista esitystä piilottamalla havainnot, joille oli annettu arkinen selitys. Tarkistimme myös, että kartta, tapahtumalista ja raportit vastasivat suodattimia. Arvioimme myös sitä, että epävarmuustekijät näyttäytyivät käyttöliittymässä riittävän selkeästi, ettei käyttäjä luulisi käyttöliittymän esittämien tulosten olevan todisteita siitä, että raportit koskisivat samaa kohdetta.
 
 == Epävarmuuksien arviointi
 

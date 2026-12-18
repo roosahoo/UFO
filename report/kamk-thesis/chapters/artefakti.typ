@@ -52,7 +52,7 @@ Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-
   $ "TF-IDF"(d, t) = "TF"(d, t) times "IDF"(t) $,
 ) <eq:tf-idf>
 
-Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Ryhmille annettiin myös sääntöpohjaisesti mahdollisia arkisia seltyksiä, kuten ilotulitukset. 
+Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Ryhmille annettiin myös sääntöpohjaisesti mahdollisia arkisia selityksiä, kuten ilotulitukset. 
 
 K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuvauksen perusteella. K-Means valikoitui projektin käyttöön juuri tässä yhteydessä, sillä tässä tapauksessa klusterien lukumäärä saadaan käyttäjältä ja klusterien lukumäärän ollessa tiedossa, on K-Means tehokas ja helppokäyttöinen menetelmä. @geron2026[s.~249--259.]
 
@@ -83,7 +83,7 @@ Ohjaavan opettajan vihjeestä inspiroituneena käyttöliittymään toteutettiin 
   caption: [Event timeline -näkymä],
 ) <fig:Eventtimelinenäkymä>
 
-Sivun alalaidasta löytyy taulukkonäkymä, jossa on listattuna mahdollisia havintoaaltoja:
+Sivun alalaidasta löytyy taulukkonäkymä, jossa on listattuna mahdollisia havaintoaaltoja:
 
 #figure(
   image("kuvat/stats.png", alt: "Näkymä käyttöliittymästä UFO Spotter. Taustalla näkyy häilyvänä pysähtynyt animaatio pyörivästä maapallosta avaruudesta päin katsottuna. Maapallosta näkyy segmentti, joka yltää alhaalta noin puoleen väliin kuvaa. Maapallon päällä näkyy lähes koko kuvan kokoinen taulukko, jonka yläpuolella nimi: candidate waves ja teksti: Waves group reports that are close in space and time. The mover score is a heuristic, not a probability. Taulukossa on seuraavanlaiset sarakkeet joden kymmenestä näkyvästä arvosta rivillä tässä esitetty ensimmäiset: wave - 124, reports - 6, started - 2005-03-20, shape - triangle, explanation - unexplained, mover score - 0.864. Taulukon alla valikko: records per page, jossa alasvetovalikosta valittuna arvo 10. Tämän vieressä on esitetty taulukossa näkyvät havainnot muodossa: 1 - 10 of 986. Vieressä nuolinäppäimet indikoimassa sivun kääntämisen mahdollisuutta."),
