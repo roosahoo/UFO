@@ -8,7 +8,29 @@ NUFORC:n virallisia datasettejä tiedusteltiin NUFORC:lta sähköpostitse, mutta
 
 Projektissa käytettiin yleisesti käsitettä 'havaintoaalto'. Tällä tarkoitetaan ajallisesti ja paikan perusteella lähekkäin sijoittuvien havaintojen keskittymiä. Havaintoaallot olivat siis ehdokkaita mahdollisesta yhteisestä raportoinnin kohteesta, eivät itsessään todistaneet havaintoraporttien koskevan samaa kohdetta.
 
-== Aineiston siivous ja käsittely
+== Aineiston haku, siivous ja käsittely
+
+Notebookit on suunniteltu siten, että kaikki käytettävä data haetaan ensimmäisen notebookin ajon yhteydessä. Ladattavia CSV-tiedostoja on kolme:
+
+1. NUFORC:n datasetti UFO-havainnoista
+2. GeoNames, jolla kaupunkien nimet voidaan muuntaa koordinaateiksi
+3. Yhdysvaltojen osavaltioiden asukasluvut vuosien mukaan
+
+Kolmannelle ei tullutkaan käyttötarkoitusta projektissa siinä vaiheessa, johon kurssin aikana päästiin, mutta tarkoituksena oli mahdollistaa vuosikymmeniä kattavan datasetin havaintomäärien vertailu siten, että osavaltioiden asukasluvut ajassa saadaan normalisoitua. Ensimmäinen notebook tekee tämän, mutta sitä ei hyödynnetä projektin muissa vaiheissa.
+
+Raa'assa NUFORC-datasetissä on 132242 riviä.
+
+=== Siivous
+
+Ensimmäisenä raa'asta datasetistä poistetaan havainnot (rivit) joissa on yksikin tyhjä kenttä, tähän käytettiin yksinkertaisesti Polarsin `df.drop_nulls()`-metodia. Tässä poistui 16412 riviä, tehden siitä suurimman syyn rivien poistolle.
+
+Seuraavaksi poistetaan havainnot ennen määriteltyä vuotta, joka on oletusarvoisesti 1960, johon päädyttiin visualisoituja havaintomääriä silmämääräisesti arvioimalla. Ennen vuotta 1960 havaintomäärät olivat hyvin satunnaisia, joten näiden poistaminen tuntui mielekkäältä. Tässä menetelmä oli `df.filter(pl.col("year") >= YEAR_CUTOFF`. Vuoden 1960 `YEAR_CUTOFF`:illa havaintoja poistettiin 641, osoittaen tätä edeltävän datan vähäisyyden sekä heikon laadun.
+
+Datasetti keskittyi pääasiassa Yhdysvaltoihin, mutta seassa oli myös joitakin havaintoja, joiden `state`-sarakkeen data viittasi muihin valtioihin, Kanadan territorioihin, tai joissain harvoissa tapauksissa tuntemattomaksi jääneisiin paikkoihin. Nämä poistettiin `df.filter(pl.col("state").is_in(VALID_STATES))`-filtterillä, missä `VALID_STATES` on lista Yhdysvaltojen osavaltioiden USPS-koodeista. Tässä vaiheessa dataa poistui 5285 riviä.
+
+Viimeiseksi poistettiin rivit, joissa kellonajat olivat virheelliset (`df.filter(pl.col("hour").is_between(0, 23) & pl.col("minute").is_between(0, 59))`) ja havaintoja poistettiin 600 kappaletta.
+
+Oletuskonfiguraatioilla geokoodausvaiheessa 109304 havainnosta saatiin geokoodattua 103161, eli 94,4%, jotka tallennetaan erilliseen geokoodatut havainnot sisältävään DataFrameen Parquet-muodossa.
 
 == Koneoppimismallit ja klusterointi
 
@@ -55,6 +77,86 @@ Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-
 Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Ryhmille annettiin myös sääntöpohjaisesti mahdollisia arkisia selityksiä, kuten ilotulitukset. 
 
 K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuvauksen perusteella. K-Means valikoitui projektin käyttöön juuri tässä yhteydessä, sillä tässä tapauksessa klusterien lukumäärä saadaan käyttäjältä ja klusterien lukumäärän ollessa tiedossa, on K-Means tehokas ja helppokäyttöinen menetelmä. @geron2026[s.~249--259.]
+
+=== Klusteroinnin validointi
+
+DBSCAN-klusteroinnilla luotuja klustereita pyrittiin ensin validoimaan DBCV:llä, joka arvioi klustereiden laatua kahdella metriikalla: klusterin sisäisellä koheesiolla/tiiviydellä sekä sen erotuksella (_separation_) muista klustereista. DBCV:n toteutukseksi valittiin `hdbscan`-kirjaston `validity.validity_index`-funktio, jonka toteutus alla:
+
+```python
+min_density_dep = density_sep[i].min()
+
+cluster_validity_indices[i] = (
+    (min_density_sep - density_sparseness[i]) /
+    max(min_density_sep, density_sparseness[i])
+)
+
+cluster_size = np.sum(labels == i)
+
+result += (cluster_size / n_samples) * cluster_validity_indices[i]
+```
+
+DBCV:n ongelmaksi kuitenkin projektin tarpeiden näkökulmasta osoittautui se, että kohina (_noise_) eli klustereiden ulkopuolelle jäävät ufohavainnot vaikuttavat klusteroinnin pisteytykseen huomattavan paljon, kohinan määrän muodostaessa kovan ylärajan DBCV-pisteytykselle, minkä lisäksi DBCV "palkitsee" matalamman kohinan, mikä ei välttämättä ole tarkoituksenmukaista, kun suuremmat tai useammat aallot eivät välttämättä itsessään kerro, että mitään todellista olisi löydetty.
+
+== MLOps
+
+=== MLFlow
+
+Koska projektissa ei tiedetty, millaisia säännönmukaisuuksia tulisimme UFO-havainnoista löytämään, edellytti käytettävien konfiguraatioiden vertailu suurten testimäärien suorittamista, ja työkaluksi tulosten vertailtuun valikoitui MLFlow, joka mahdollistaa testiajojen tallentamisen ja myöhemmän vertailun projektin tapauksessa paikallisessa tietokannassa.
+
+Osa kokeiluista tehtiin repositorion `mlflow`-branchissa, jota ei tiettyjen ominaisuuksellisten päällekkäisyyksien vuoksi milloinkaan päädytty mergeämään `main`-branchiin. 
+
+Konseptuaalisesti MLFlow'n keskiössä (ainakin sikäli kun sen ominaisuuksia projektissa hyödynnettiin) ovat _experiment_ ja _run_, joista _run_ on yksittäinen tietyllä mallilla ja parametreillä suoritettu testi, ja _experiment_ on ikään kuin setti _runeja_ tiettyä tarkoitusta varten.
+
+=== Optuna
+
+Optuna on kirjasto hyperparametrien optimointiin, mikä projektin puitteissa tarkoitti useiden testien ajamista automatisoidusti määritetyjen rajojen sisältä sattumanvaraisesti (tai ellei toisin määritelty, Optunan tapauksessa oletusarvoisesti parempia tuloksia tuottavia parametrialueita painottavalla TPE-samplaamisella) valituilla parametreilla.
+
+=== Esimerkki
+
+MLFlow'n ja Optunan _experiment_ ja _study_ sekä _run_ ja _trial_ ovat kirjastojen keskeiset käsitteet, jotka projektin puitteissa toimivat käytännössä synonyymeinä. Alla on yksinkertaistettu konseptuaalinen esimerkki näiden toiminnasta. Esimerkki ei esiinny projektin koodissa, mutta se mukailee rakenteellisesti sitä toteutusta, jota projektissa hyödynnettiin:
+
+```python
+import mlflow
+import optuna
+
+def satunnainen(trial):
+    with mlflow.start_run(run_name = f"Satunnainen {trial.number}"):
+        luku = trial.suggest_int("luku", 1, 100)
+        miinus = trial.suggest_int("miinus", 0, 5)
+        mlflow.log_param("miinus", miinus)
+        mlflow.log_metric("luku", luku)
+    return luku
+
+mlflow.set_experiment("Satunnaiset luvut")
+
+satunnainen_study = optuna.create_study(
+    direction = "maximize",
+    sampler = optuna.samplers.RandomSampler()
+)
+
+satunnainen_study.optimize(
+    satunnainen,
+    n_trials = 100
+)
+
+def jarjestyksessa(trial):
+    with mlflow.start_run(run_name = f"Järjestyksessä {trial.number}"):
+        luku = trial.number
+        mlflow.log_metric("luku", luku)
+    return luku
+
+mlflow.set_experiment("Luvut järjestyksessä")
+
+jarjestyksessa_study = optuna.create_study(direction = "maximize")
+jarjestyksessa_study.optimize(
+    jarjestyksessa,
+    n_trials = 10
+)
+```
+
+Esimerkissä luotiin siis kaksi testiä, joista toisessa vertailtiin sataa satunnaisgeneroitua lukua yhden ja sadan väliltä josta vähennetään luku nollan ja viiden väliltä, ja toisessa tarkasteltaviksi tuloksiksi otettiin vain suoritettavan estin järjestysluku (`trial.number`).  `log_param()` tallentaa tietokantaan *runissa* käytetyt parametrit (satunnaisgeneroitujen lukujen tapauksessa `miinus`) ja `log_metric()` tallentaa metriikat eli tulokset.
+
+Tämän lisäksi MLFlow'n tietokantaan voidaan tallentaa *runissa* generoituja artifakteja (`log_artifact()`) jota projektissa käytettiin tallentamaan havainnot ja niihin assosioidut havaintoaallot sisältävä Polarsin *DataFrame* Parquet-tiedostoon, josta ne voitaisiin myöhemmin palauttaa (`mlflow.artifacts.download_artifact()`) analysoitavaksi.
 
 == Käyttöliittymä
 
