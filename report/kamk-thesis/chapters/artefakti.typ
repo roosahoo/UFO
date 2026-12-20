@@ -38,7 +38,7 @@ DBSCAN-menetelmällä etsittiin datasta havaintoaaltoja. Yksittäiset havainnot 
 
 DBSCAN-klusterointimenetelmä valittiin käyttöön, sillä se on tehokas tunnistamaan myös vaihtelevan muotoisia havaintoryhmiä. Menetelmä ei myöskään vaadi valmiiksi asetettua klustereiden lukumäärää, mikä oli tässä tapauksessa hyödyllistä, sillä klustereiden määrä voi vaihdella.@geron2026[s.~265--267.]
 
-PCA (Principal Component Analysis) valittiin käyttöön, sillä se on tehokas vähentämään muuttujia, samalla kuitenkin säilyttäen mahdollisimman paljon vaihtelua. Tällä tavoin menetettiin mahdollisimman vähän informaatiota datan yksinkertaistuessa. @geron2026[s.~227--238.]
+PCA (Principal Component Analysis) valittiin käyttöön, sillä se on tehokas vähentämään muuttujia samalla kuitenkin säilyttäen mahdollisimman paljon vaihtelua @geron2026[s.~227--228]. Tällä tavoin menetettiin siis mahdollisimman vähän informaatiota datan yksinkertaistuessa. 
 
 Spearmanin korrelaatio päätyi käyttöön, sillä muuttujien välinen riippuvuus on sen avulla helppo havaita. Se on tarkka suurilla datamäärillä, eikä edellytä vahvoja oletuksia jakaumista, toisin kuin esimerkiksi Pearsonin korrelaatio. Tästä syystä spearmanin korrelaatio sopi projektin käyttötarkoitukseen erinomaisesti. @scipy2026spearman[.]
  
@@ -53,7 +53,7 @@ MIN_SAMPLES = 5        # minimum reports for a wave
 N_PERMUTATIONS = 3     # permutation runs (each is a full DBSCAN)
 ```
 
-Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-menetelmällä, jolloin myös erottuvat sanat korostuivat seuraavan kaavan mukaisesti:
+Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-menetelmällä, jolloin myös erottuvat sanat korostuivat seuraavan kaavan mukaisesti @sourander2026ml : 
 
 #math.equation(
   alt: "TF parametreilla d ja t on yhtäkuin termin t esiintymiskertojen lukumäärä dokumentissa d jaettuna kaikkien termien lukumäärällä dokumentissa d.",
@@ -76,7 +76,7 @@ Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-
 
 Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Ryhmille annettiin myös sääntöpohjaisesti mahdollisia arkisia selityksiä, kuten ilotulitukset. 
 
-K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuvauksen perusteella. K-Means valikoitui projektin käyttöön juuri tässä yhteydessä, sillä tässä tapauksessa klusterien lukumäärä saadaan käyttäjältä ja klusterien lukumäärän ollessa tiedossa, on K-Means tehokas ja helppokäyttöinen menetelmä. @geron2026[s.~249--259.]
+K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuvauksen perusteella. K-Means valikoitui projektin käyttöön juuri tässä yhteydessä, sillä tässä tapauksessa klusterien lukumäärä saadaan käyttäjältä ja klusterien lukumäärän ollessa tiedossa, on K-Means tehokas ja helppokäyttöinen menetelmä @kämäräinen2023ml[s.~99--101].
 
 === Klusteroinnin validointi
 
