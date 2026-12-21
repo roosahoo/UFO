@@ -12,7 +12,7 @@ Aineiston käsittelyä arvioitiin suorittamalla notebookit dokumentoidussa järj
 
 DBSCAN-klusterointia arvioitiin EPS, KM_PER_DAY ja MIN_SAMPLES -parametrien herkkyyden avulla. Lisäksi käytettiin permutaatiokokeita, tutkiaksemme klusteroinnin tulosten muuttumista, kun havaintojen raporttiajat sekoitettiin. Kävi ilmi, että klusterointitulokset olivat herkkiä muuttumaan aikajärjestyksen muuttuessa. 
 
-Havaintoalueiden muodostumista arvioitiin myös konsensusklusteroinnilla, jossa parametrimuutosten avulla tarkasteltiin sitä, mitkä havainnot sijoittuivat useasti samoihin klustereihin. Näin saatiin rajattua pois mahdollisia satunnaisia havaintoja.
+Havaintoalueiden muodostumista arvioitiin myös konsensusklusteroinnilla, jossa parametrimuutosten avulla tarkasteltiin sitä, mitkä havainnot sijoittuivat useasti samoihin klustereihin. Näin voitiin tunnistaa havainnot, joiden kuuluminen ryhmään oli epävakaata. Karsinta tallennettiin erillisiin tiedostoihin, eikä se vaikuta käyttöliittymässä näytettäviin aaltoihin.
 
 == Käyttöliittymän arviointi
 

@@ -43,15 +43,11 @@ PCA (Principal Component Analysis) valittiin käyttöön, sillä se on tehokas v
 Spearmanin korrelaatio päätyi käyttöön, sillä muuttujien välinen riippuvuus on sen avulla helppo havaita. Se on tarkka suurilla datamäärillä, eikä edellytä vahvoja oletuksia jakaumista, toisin kuin esimerkiksi Pearsonin korrelaatio. Tästä syystä spearmanin korrelaatio sopi projektin käyttötarkoitukseen erinomaisesti. @scipy2026spearman[.]
  
 
-05-waves.py-notebookin parametreja vaihtamalla voidaan säätää klusteroinnin herkkyyttä:
-```python
+Havaintoaaltojen muodostamiseen käytettiin vuodesta 2000 alkaen tehtyjä havaintoja. Niiden sijainnit muunnettiin kilometreiksi ja aika kolmanneksi ulottuvuudeksi siten, että yksi vuorokausi vastasi 20:tä kilometriä. DBSCANin naapuruston säde (EPS) oli 60 ja tihentymän ydinpisteellä tuli olla naapurustossaan vähintään viisi havaintoa, se itse mukaan lukien.
+Näin esimerkiksi samalla paikkakunnalla tehdyt havainnot olivat naapureita, jos niiden välillä oli enintään kolme vuorokautta. Koska havainnot voivat ketjuuntua naapuriensa kautta, koko aalto saattoi kuitenkin kestää tätä pidempään.
 
-YEAR_MIN = 2000        # reporting volume changed drastically with the internet
-EPS = 60.0             # neighbourhood radius in the combined km-space
-KM_PER_DAY = 20.0      # 1 day counts as this many km (lower = allows longer gaps)
-MIN_SAMPLES = 5        # minimum reports for a wave
-N_PERMUTATIONS = 3     # permutation runs (each is a full DBSCAN)
-```
+Havaintoryhmien pysyvyyttä tarkasteltiin erillisellä, kokeellisella konsensusklusteroinnilla. Edellä kuvatuilla parametreilla tehtyä DBSCAN-ajoa käytettiin viiteajona. Lisäksi DBSCAN ajettiin 12 kertaa satunnaisilla 80 %:n otoksilla (ilman takaisinpanoa), ja parametrit vaihtelivat: EPS 45, 60 tai 75, vuorokauden vastaavuus 15, 20 tai 25 kilometriä ja vähimmäismäärä 4, 5 tai 6 havaintoa.
+Ajojen klusterit kohdistettiin viiteklustereihin suurimman päällekkäisyyden perusteella. Havainto säilytettiin konsensusryhmässä, jos se oli mukana vähintään viidessä otoksessa ja kuului viiteklusteriaan vastaavaan ryhmään vähintään 65 %:ssa niistä. Menetelmä jäi kokeelliseksi, eikä sen tuloksia ehditty liittää käyttöliittymään.
 
 Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-menetelmällä, jolloin myös erottuvat sanat korostuivat seuraavan kaavan mukaisesti @sourander2026ml : 
 
@@ -74,7 +70,7 @@ Havaintojen kuvauksia verrattiin muuttamalla tekstit numeeriseen muotoon TF-IDF-
   $ "TF-IDF"(d, t) = "TF"(d, t) times "IDF"(t) $,
 ) <eq:tf-idf>
 
-Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Ryhmille annettiin myös sääntöpohjaisesti mahdollisia arkisia selityksiä, kuten ilotulitukset. 
+Tämä oli projektin kannalta merkityksellistä, sillä seuraavaksi voitiin LSA:lla pienentää TF-IDF:n tuottaman matriisin ulottuvuuksia, ja näin tunnistaa samankaltaisia kuvauksia. Havaintoaalloille annettiin sääntöpohjaisesti mahdollisia arkisia selityksiä. Enintään neljä päivää kestänyt aalto luokiteltiin ilotulitukseksi, jos se ajoittui Yhdysvaltain itsenäisyyspäivän (4.7.) tai uudenvuoden tienoille. Enintään 1,5 päivää kestänyt aalto luokiteltiin mahdolliseksi meteoriksi tai tulipalloksi, jos sen yleisin raportoitu muoto oli "Fireball" tai "Flash". Muut aallot merkittiin selittämättömiksi. Koodissa on valmius myös rakettilaukaisujen tunnistamiseen, mutta sitä ei käytetty, koska laukaisuaineistoa ei liitetty projektiin. "Selittämätön" tarkoittaa siis vain, ettei mikään käytetyistä säännöistä täsmännyt.
 
 K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuvauksen perusteella. K-Means valikoitui projektin käyttöön juuri tässä yhteydessä, sillä tässä tapauksessa klusterien lukumäärä saadaan käyttäjältä ja klusterien lukumäärän ollessa tiedossa, on K-Means tehokas ja helppokäyttöinen menetelmä @kämäräinen2023ml[s.~99--101].
 

@@ -52,7 +52,7 @@ Projektiin liittyi seuraavanlaisia riskejä ja rajoitteita:
 
 - Raporttien määrä: Tiheämmin asutetuilla alueilla saattoi esiintyä enemmän raportteja. Tämä huomioitiin suhteuttamalla raporttien määrä väestöön.
 
-- Klusterointiparametrit: DBSCAN-menetelmän parametrit vaikuttivat havaintoryhmien muodostumiseen. Parametrit valittiin useiden kokeilujen perusteella konsensusklusterointia käyttäen.
+- Klusterointiparametrit: Parametrit valittiin useiden kokeilujen perusteella, ja havaintoryhmien pysyvyyttä tarkasteltiin konsensusklusteroinnilla.
 
 - Arkisten selitysten virheet: Ryhmälle annettu mahdollinen selitys oli suuntaa antava luokitus, ei varmistettu tieto siitä, että raportit koskivat arvioitua kohdetta.
 
