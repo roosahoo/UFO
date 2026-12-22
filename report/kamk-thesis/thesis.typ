@@ -46,7 +46,7 @@
 #template.render-ai-usage(
   language: "fi",
   tools: [ChatGPT, GitHub Copilot, Claude],
-  usage: [Tiimi käytti tekoälyä eri tavoin tarpeen mukaan projektin aikana niin ideoiden ja menetelmien etsinnässä ja arvioinnissa kuin koodin kirjoittamisen tukena. Eri jäsenet käyttivät tekoälyä eri verran],
+  usage: [Tiimi käytti tekoälyä eri tavoin tarpeen mukaan projektin aikana niin ideoiden ja menetelmien etsinnässä ja arvioinnissa kuin koodin kirjoittamisen tukena. Eri jäsenet käyttivät tekoälyä eri verran.],
   place-date: [17.12.2026],
   author: [Tiimi 10],
 )

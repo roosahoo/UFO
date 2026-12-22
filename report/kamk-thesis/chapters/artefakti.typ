@@ -109,7 +109,7 @@ Konseptuaalisesti MLFlow'n keskiössä (ainakin sikäli kun sen ominaisuuksia pr
 
 === Optuna
 
-Optuna on kirjasto hyperparametrien optimointiin, mikä projektin puitteissa tarkoitti useiden testien ajamista automatisoidusti määritetyjen rajojen sisältä sattumanvaraisesti (tai ellei toisin määritelty, Optunan tapauksessa oletusarvoisesti parempia tuloksia tuottavia parametrialueita painottavalla TPE-samplaamisella) valituilla parametreilla. @optunadocs
+Optuna on kirjasto hyperparametrien optimointiin, mikä projektin puitteissa tarkoitti useiden testien ajamista automatisoidusti määritettyjen rajojen sisältä sattumanvaraisesti (tai ellei toisin määritelty, Optunan tapauksessa oletusarvoisesti parempia tuloksia tuottavia parametrialueita painottavalla TPE-samplaamisella) valituilla parametreilla. @optunadocs
 
 === Esimerkki
 

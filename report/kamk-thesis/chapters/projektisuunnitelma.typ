@@ -50,7 +50,7 @@ Projektiin liittyi seuraavanlaisia riskejä ja rajoitteita:
 
 - Aikavyöhykeongelmat: Raporteissa ei ole ilmoitettu aikavyöhykkeitä ja ne arvioitiin sijaintitietojen perusteella. Tämä ja esimerkiksi kesäaikamuutokset ovat voineet aiheuttaa virheitä Event timeline -näkymässä. Tämä tuotiin käyttöliittymässä esiin sanallisesti.
 
-- Raporttien määrä: Tiheämmin asutetuilla alueilla saattoi esiintyä enemmän raportteja. Tämä huomioitiin suhteuttamalla raporttien määrä väestöön.
+- Raporttien määrä: Tiheämmin asutetuilla alueilla saattoi esiintyä enemmän raportteja. Tämä huomioitiin suunnittelemalla raporttien määrän suhteutusta väestöön.
 
 - Klusterointiparametrit: Parametrit valittiin useiden kokeilujen perusteella, ja havaintoryhmien pysyvyyttä tarkasteltiin konsensusklusteroinnilla.
 
