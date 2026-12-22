@@ -90,7 +90,7 @@ DBCV:n kaava on seuraava:
 	$ "DBCV"(C) = sum_(i=1)^l (|C_i|)/(|O|) "VC"(C_i) $
 ) <eq:dbcv>
 
-missä $C$ on klusterointi, $C_i$ on klusteri, $O$ on kaikkien havaintojen joukko, sis. klustereiden ulkopuolelle jäävä _noise_, ja $"VC"(C_i)$ on klusterin $C_i$ validiteetti (_validity_) jolle on vielä oma kaavansa. @dbcv
+missä _C_ on klusterointi, _C_#sub[_i_] on klusteri, _O_ on kaikkien havaintojen joukko, sis. klustereiden ulkopuolelle jäävä _noise_, ja _VC(C_#sub[_i_]) on klusterin _C_#sub[_i_] validiteetti (_validity_) jolle on vielä oma kaavansa. @dbcv
 
 
 DBCV:n toteutukseksi valittiin `hdbscan`-kirjaston `validity.validity_index`-funktio, joka hyödyntää DBCV:tä @mcinnes2017hdbscan,
