@@ -20,6 +20,10 @@ Kolmannelle ei tullutkaan käyttötarkoitusta projektissa siinä vaiheessa, joho
 
 Raa'assa NUFORC-datasetissä on 132242 riviä.
 
+=== Notebookit
+
+Projektin repositorion `demo`-branchissa on käyttäjäystävällisemmät versiot tämän vaiheen toiminnoista vastaavista Marimo-notebookeista, joiden integroitumista projektin muuhun toiminnallisuuteen ei kuitenkaan aikarajoitteiden puitteissa ehditty täysin verifioimaan, joten niitä ei yhdistetty `main`-branchiin. Alustavasti nämä notebookit kuitenkin näyttävät toimivan, ja tarjoavat Marimon UI-elementtejä hyödyntävän tavan hakea data, siivota se, ja ajaa kokeiluja klusterointiin liittyen visuaalisilla säätimillä.
+
 === Siivous
 
 Ensimmäisenä raa'asta datasetistä poistetaan havainnot (rivit) joissa on yksikin tyhjä kenttä, tähän käytettiin yksinkertaisesti Polarsin `df.drop_nulls()`-metodia. Tässä poistui 16412 riviä, tehden siitä suurimman syyn rivien poistolle.
@@ -76,20 +80,16 @@ K-Means-klusteroinnilla jaettiin vielä alueen havaintoja havaintotyyppeihin kuv
 
 === Klusteroinnin validointi
 
-DBSCAN-klusteroinnilla luotuja klustereita pyrittiin ensin validoimaan DBCV:llä, joka arvioi klustereiden laatua kahdella metriikalla: klusterin sisäisellä koheesiolla/tiiviydellä sekä sen erotuksella (_separation_) muista klustereista. DBCV:n toteutukseksi valittiin `hdbscan`-kirjaston `validity.validity_index`-funktio, jonka toteutus alla:
+DBSCAN-klusteroinnilla luotuja klustereita pyrittiin ensin validoimaan DBCV:llä, joka arvioi klustereiden laatua kahdella metriikalla: klusterin sisäisellä koheesiolla/tiiviydellä sekä sen erotuksella (_separation_) muista klustereista.
 
-```python
-min_density_dep = density_sep[i].min()
+DBCV:n kaava on seuraava:
 
-cluster_validity_indices[i] = (
-    (min_density_sep - density_sparseness[i]) /
-    max(min_density_sep, density_sparseness[i])
-)
+$ "DBCV"(C) = sum_(i=1)^l (|C_i|)/(|O|) "VC"(C_i) $
 
-cluster_size = np.sum(labels == i)
+missä $C$ on klusterointi, $C_i$ on klusteri, $O$ on kaikkien havaintojen joukko, sis. klustereiden ulkopuolelle jäävä _noise_, ja $"VC"(C_i)$ on klusterin $C_i$ validiteetti (_validity_) jolle on vielä oma kaavansa. @dbcv
 
-result += (cluster_size / n_samples) * cluster_validity_indices[i]
-```
+
+DBCV:n toteutukseksi valittiin `hdbscan`-kirjaston `validity.validity_index`-funktio, joka hyödyntää DBCV:tä @mcinnes2017hdbscan,
 
 DBCV:n ongelmaksi kuitenkin projektin tarpeiden näkökulmasta osoittautui se, että kohina (_noise_) eli klustereiden ulkopuolelle jäävät ufohavainnot vaikuttavat klusteroinnin pisteytykseen huomattavan paljon, kohinan määrän muodostaessa kovan ylärajan DBCV-pisteytykselle, minkä lisäksi DBCV "palkitsee" matalamman kohinan, mikä ei välttämättä ole tarkoituksenmukaista, kun suuremmat tai useammat aallot eivät välttämättä itsessään kerro, että mitään todellista olisi löydetty.
 
