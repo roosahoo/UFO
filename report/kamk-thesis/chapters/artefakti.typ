@@ -101,11 +101,11 @@ Koska projektissa ei tiedetty, millaisia säännönmukaisuuksia tulisimme UFO-ha
 
 Osa kokeiluista tehtiin repositorion `mlflow`-branchissa, jota ei tiettyjen ominaisuuksellisten päällekkäisyyksien vuoksi milloinkaan päädytty mergeämään `main`-branchiin. 
 
-Konseptuaalisesti MLFlow'n keskiössä (ainakin sikäli kun sen ominaisuuksia projektissa hyödynnettiin) ovat _experiment_ ja _run_, joista _run_ on yksittäinen tietyllä mallilla ja parametreillä suoritettu testi, ja _experiment_ on ikään kuin setti _runeja_ tiettyä tarkoitusta varten.
+Konseptuaalisesti MLFlow'n keskiössä (ainakin sikäli kun sen ominaisuuksia projektissa hyödynnettiin) ovat _experiment_ ja _run_, joista _run_ on yksittäinen tietyllä mallilla ja parametreillä suoritettu testi, ja _experiment_ on ikään kuin setti _runeja_ tiettyä tarkoitusta varten. @mlflowdocs
 
 === Optuna
 
-Optuna on kirjasto hyperparametrien optimointiin, mikä projektin puitteissa tarkoitti useiden testien ajamista automatisoidusti määritetyjen rajojen sisältä sattumanvaraisesti (tai ellei toisin määritelty, Optunan tapauksessa oletusarvoisesti parempia tuloksia tuottavia parametrialueita painottavalla TPE-samplaamisella) valituilla parametreilla.
+Optuna on kirjasto hyperparametrien optimointiin, mikä projektin puitteissa tarkoitti useiden testien ajamista automatisoidusti määritetyjen rajojen sisältä sattumanvaraisesti (tai ellei toisin määritelty, Optunan tapauksessa oletusarvoisesti parempia tuloksia tuottavia parametrialueita painottavalla TPE-samplaamisella) valituilla parametreilla. @optunadocs
 
 === Esimerkki
 
