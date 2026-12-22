@@ -84,7 +84,11 @@ DBSCAN-klusteroinnilla luotuja klustereita pyrittiin ensin validoimaan DBCV:llä
 
 DBCV:n kaava on seuraava:
 
-$ "DBCV"(C) = sum_(i=1)^l (|C_i|)/(|O|) "VC"(C_i) $
+#math.equation(
+	alt: "DBCV-indeksi lasketaan summaamalla kaikkien klusterien validiteettiarvot painotettuina. Kunkin klusterin painokerroin saadaan jakamalla klusteriin kuuluvien havaintojen lukumäärä aineiston kaikkien havaintojen lukumäärällä, mukaan lukien kohinaksi luokitellut havainnot.",
+	block: true,
+	$ "DBCV"(C) = sum_(i=1)^l (|C_i|)/(|O|) "VC"(C_i) $
+) <eq:dbcv>
 
 missä $C$ on klusterointi, $C_i$ on klusteri, $O$ on kaikkien havaintojen joukko, sis. klustereiden ulkopuolelle jäävä _noise_, ja $"VC"(C_i)$ on klusterin $C_i$ validiteetti (_validity_) jolle on vielä oma kaavansa. @dbcv
 
